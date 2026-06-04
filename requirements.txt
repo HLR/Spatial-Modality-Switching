@@ -1,0 +1,9 @@
+# Core dependencies for the spatial-reasoning switching + grid experiments.
+# Tested with Python 3.10+.
+openai>=1.30.0        # vLLM (OpenAI-compatible) + OpenAI GPT clients
+numpy>=1.24
+matplotlib>=3.7       # analysis / correlation plots only
+
+# Optional: only needed for the Prolog-based coordinate solver
+# (stepgame/grid_experiments/build_prolog_coords.py). Requires SWI-Prolog.
+# pyswip>=0.2.10

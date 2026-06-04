@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Experiment outputs
+runs/
+*.jsonl
+*.log
+gpt51_cost_ledger.txt
+plots/
+*_plots/
+
+# Data (download separately — see README)
+data/
+*.json.gz
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.bak
+*.bak_*
+
+# local harness settings (may capture commands)
+.claude/settings.local.json
