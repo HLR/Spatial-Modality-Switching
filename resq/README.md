@@ -41,7 +41,7 @@ QA, ensemble) stays on the local vLLM model named in `VLLM_MODEL`.
 | `VLLM_MODEL` | HF id of the local model |
 | `VLLM_BASE_URL` | OpenAI-compatible URL of the vLLM server (default `http://localhost:8016/v1`) |
 | `ENABLE_THINKING` | only respected by Qwen3 (passed via `chat_template_kwargs`); set to `False` for Llama |
-| `VLLM_TEMPERATURE` / `VLLM_MAX_TOKENS` | `0.0` / `5000` |
+| `VLLM_TEMPERATURE` / `VLLM_MAX_TOKENS` | `0.0`or `0.7` / `5000` |
 | `OPENAI_GRID_MODEL` / `OPENAI_GRID_REASONING` | `gpt-5.1` / `none` — used only when `GRID_BACKEND="openai"` |
 | `NUM_CONTEXT_WORKERS` | contexts processed in parallel |
 | `INPUT_JSON` / `OUTPUT_JSON` | dataset and result file paths |
