@@ -1,63 +1,7 @@
-# When to Think in Words and When to Draw a Grid
+# Spatial Reasoning via Modality Switching Between Language and Symbolic Representation
 
 This repository contains the code for our work on **adaptive modality selection for
-spatial reasoning**. Human reasoning is multimodal: when a problem gets hard we stop
-thinking in words and sketch a diagram. We ask whether large language models (LLMs)
-benefit from the same move — grounding a multi-hop spatial story into a geometry-aware
-grid — and whether a model can **decide for itself** when to switch.
-
-We introduce a **switching metric** based on two signals, *trustworthiness* and
-*complexity*, that estimates when grounding a story into structure is likely to help.
-Across our settings, switching from natural-language reasoning to a grid representation
-improves accuracy by **up to 42%**.
-
----
-
-## Abstract
-
-> Human reasoning is inherently multimodal: when problems become difficult, we rarely
-> think in words alone. We often externalize our reasoning by sketching diagrams or
-> drawing grids to understand the underlying conceptual structure and avoid mistakes.
-> Building on this premise, our research investigates: (a) whether grounding multi-hop
-> textual-spatial stories into geometry-aware modalities, such as layouts or grids,
-> improves reasoning compared to natural language-based inference; and (b) whether a
-> model can decide when to rely on natural language reasoning and when to switch to a
-> structured modality. We address these questions by introducing a switching metric
-> based on trustworthiness and complexity signals, which estimates when grounding a
-> spatial story into structure is likely to improve performance. This takes a first step
-> toward principled modality selection in Large Language Model (LLM) reasoning. Across
-> our settings, switching from natural language-based reasoning to a grid-based
-> representation improves LLM performance by up to 42%, highlighting the importance of
-> modality choice in shaping reasoning outcomes.
-
----
-
-## The switching metric in one screen
-
-For each instance we keep **natural-language** reasoning only when the text answer is
-trustworthy *and* the instance is not too complex; otherwise we **switch** to grid-based
-reasoning:
-
-```
-keep text   iff   T >= tau_t   AND   C < tau_c
-switch      otherwise
-```
-
-* **Trustworthiness** `T = 0.6·F + 0.4·P` — `F` is faithfulness (does the answer really
-  depend on the cited support?), `P` is plausibility / paraphrase stability.
-* **Complexity** `C` — a weighted sum of up to seven difficulty components
-  (support burden, selection difficulty, chain length, hard language, diagonal burden,
-  entity load, coreference). The per-dataset weights are **Table 5** of the paper and live
-  in [`common/switching/config.py`](common/switching/config.py).
-* **Thresholds** `(tau_t, tau_c)` are tuned **only on a validation split** with the
-  paper's four-criteria grid search, then reported on a disjoint test split. The test
-  split **refuses to run** without validation-selected thresholds.
-* **Short-circuit** — at run time we compute the signals in the order `F → C → P` and stop
-  as soon as the route is fixed, so the test run skips the LLM calls it does not need
-  (paper §"Short-Circuit Computation for Switching").
-
-All of this lives in the shared package [`common/switching/`](common/switching/) and is
-used identically by every dataset.
+spatial reasoning**.
 
 ---
 
