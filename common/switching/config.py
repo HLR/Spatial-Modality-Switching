@@ -90,9 +90,9 @@ COMPLEXITY_CONFIGS: Dict[str, ComplexityConfig] = {
 # Grid search over tau_t, tau_c in {0.05, 0.10, ..., 0.95}.
 TAU_GRID: List[float] = [round(0.05 * i, 2) for i in range(1, 20)]
 
-# Suggested default starting point for a new dataset/model (paper: (0.85, 0.50)
+# Suggested default starting point for a new dataset/model ((0.80, 0.50)
 # is a reasonable default across datasets and models).
-DEFAULT_THRESHOLDS: Tuple[float, float] = (0.85, 0.50)
+DEFAULT_THRESHOLDS: Tuple[float, float] = (0.80, 0.50)
 
 # Thresholds reported for the smaller-model experiments.  Main-model thresholds
 # are *selected on validation* at run time (see thresholds.select_on_validation)

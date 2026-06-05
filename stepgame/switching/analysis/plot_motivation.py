@@ -12,7 +12,7 @@ For each binned slice of trustworthiness / complexity, we report three numbers:
 
 Switching rule (matches the notebook):
     switch UNLESS (complexity < tau_c) AND (trust >= tau_t)
-    tau_t = 0.7, tau_c = 0.55
+    tau_t = 0.8, tau_c = 0.5
 """
 
 import json

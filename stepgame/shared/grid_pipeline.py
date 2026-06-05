@@ -2183,73 +2183,7 @@ def extract_relations_with_sources(paragraph: str) -> Dict[str, Any]:
 def _canon_rel(x: str) -> str:
     return (x or "").strip().lower()
 
-def _same_or_inverse(pred, gold) -> bool:
-    """Lenient: exact match OR exact inverse (swap head/tail + invert label)."""
-    if not pred or not gold:
-        return False
-    h1, r1, t1 = pred["head"], _canon_rel(pred["relation"]), pred["tail"]
-    h2, r2, t2 = gold["head"], _canon_rel(gold["relation"]), gold["tail"]
-    # direct
-    if h1 == h2 and t1 == t2 and r1 == r2:
-        return True
-    # inverse
-    inv = INV_REL.get(r2)
-    if h1 == t2 and t1 == h2 and r1 == inv:
-        return True
-    return False
 
-def _index_relations(rel_list: List[Dict[str,str]]):
-    """
-    Build a lookup by unordered pair so we can lenient-match regardless of direction.
-    key = frozenset({head,tail})
-    value = list of candidate relations between those two (keep all if duplicates)
-    """
-    box = {}
-    for r in rel_list:
-        key = frozenset({r["head"], r["tail"]})
-        box.setdefault(key, []).append(r)
-    return box
-
-def compare_relations_lenient(pred_rels: List[Dict[str,str]],
-                              gold_rels: List[Dict[str,str]]) -> Dict[str, Any]:
-    """
-    For each gold relation, see if there exists a matching pred relation (direct or inverse).
-    Also report extras in the prediction that don’t correspond to any gold pair.
-    """
-    gold_idx = _index_relations(gold_rels)
-    pred_idx = _index_relations(pred_rels)
-
-    per_gold = []
-    all_match = True
-    for key, gold_list in gold_idx.items():
-        # For each gold edge among this pair, try to match any predicted edge among same pair.
-        preds_for_pair = pred_idx.get(key, [])
-        for gold in gold_list:
-            match = None
-            for pred in preds_for_pair:
-                if _same_or_inverse(pred, gold):
-                    match = pred
-                    break
-            ok = match is not None
-            all_match &= ok
-            per_gold.append({
-                "gold": gold,
-                "matched": ok,
-                "pred": match
-            })
-
-    # extras: predicted edges on pairs not present in gold at all
-    extras = []
-    for key, pred_list in pred_idx.items():
-        if key not in gold_idx:
-            extras.extend(pred_list)
-            all_match = False
-
-    return {
-        "all_relations_lenient_match": all_match,
-        "per_gold": per_gold,
-        "extra_predictions": extras
-    }
 
 def infer_final_direction_from_solver(raw_text: str, question: str) -> str:
     """
@@ -2550,7 +2484,6 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
     """
     End-to-end checks for one JSON sample (like the object you pasted).
     - re-extract relations from story
-    - lenient-compare to sample['relations']
     - rebuild grids from extracted rels and compare pruned grids (normalized + exact)
     - run 3-prompt grid solver on that pruned grid for the sample's question pair
     - compare predicted label to sample['label']
@@ -2566,7 +2499,6 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
     question = sample.get("question","")
     label_gt = _canon_rel(sample.get("label",""))
     given_pruned = sample.get("pruned_grid","")
-    given_relations = sample.get("relations", [])
 
     # 1) re-extract with provenance
     _t_section["relation_extraction"] = (lm2.log_size(),)
@@ -2574,7 +2506,7 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
     _t_section["relation_extraction"] = (_t_section["relation_extraction"][0], lm2.log_size())
     rels_pred = extracted["relations"]
 
-    # 1b) three extra reasoning modes that share the same 2-shot examples:
+    # 1b) two extra reasoning modes that share the same 2-shot examples:
     #     text-only, relations-only
     _b = lm2.log_size()
     text_only_mode = _run_reasoning_mode(
@@ -2587,9 +2519,6 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
         build_rels_only_prompt(rels_pred, question), label_gt, timeout_s
     )
     _t_section["rels_only"] = (_b, lm2.log_size())
-
-    # 2) lenient relation comparison
-    rel_cmp = compare_relations_lenient(rels_pred, given_relations)
 
     # 3) rebuild grids from *our* extracted relations and question’s pair
     q_head, q_tail = parse_question_agents(question)
@@ -2686,19 +2615,7 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
         "sentence_level_reasoning": extracted["by_sentence"],
 
         "relation_extraction": {
-            "lenient_all_match": rel_cmp["all_relations_lenient_match"],
-            "mismatches": [
-                {
-                    "gold": g["gold"],
-                    "pred": g["pred"],
-                    "sentence": next((bs["sentence"] for bs in extracted["by_sentence"]
-                                      if bs.get("prediction")==g["pred"]), None)
-                }
-                for g in rel_cmp["per_gold"] if not g["matched"]
-            ],
-            "extra_predictions": rel_cmp["extra_predictions"],
             "predicted_relations": rels_pred,
-            "gold_relations": given_relations
         },
         "grids": {
             "full_grid_generated": full_grid_gen,
@@ -2778,7 +2695,6 @@ def _normalize_sample(raw: Dict[str, Any]) -> Dict[str, Any]:
         "question":    raw.get("question", ""),
         "label":       raw.get("solver", {}).get("final_prediction_vs_gold", {}).get("gold", ""),
         "pruned_grid": raw.get("grids", {}).get("pruned_grid_given", ""),
-        "relations":   raw.get("relation_extraction", {}).get("gold_relations", []),
         "k_hop":       meta.get("k_hop"),
         "dataset_id":  meta.get("dataset_id"),
         "index":       meta.get("index"),
