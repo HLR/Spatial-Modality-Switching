@@ -50,23 +50,9 @@ each dataset README).
 | Dataset  | Source |
 |----------|--------|
 | StepGame | `correct_clean` split from <https://github.com/Fangjun-Li/SpatialLM-StepGame/tree/main/data/correct_clean> |
-| SpaRTUN  | <https://github.com/HLR/SpaRTUN> |
-| ReSQ     | <https://github.com/HLR/SpaRTUN> (ReSQ is released alongside SpaRTUN) |
+| SpaRTUN & ReSQ | <https://github.com/HLR/SpaRTUN> |
 
-Please cite the dataset paper when you use any of these:
 
-```bibtex
-@inproceedings{mirzaee-kordjamshidi-2022-transfer,
-    title     = "Transfer Learning with Synthetic Corpora for Spatial Role Labeling and Reasoning",
-    author    = "Mirzaee, Roshanak  and Kordjamshidi, Parisa",
-    booktitle = "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing",
-    month     = dec,
-    year      = "2022",
-    address   = "Abu Dhabi, United Arab Emirates",
-    publisher = "Association for Computational Linguistics",
-    url       = "https://aclanthology.org/2022.emnlp-main.413",
-    pages     = "6148--6165",
-}
 ```
 
 ---
@@ -80,15 +66,14 @@ pip install -r requirements.txt
 
 ## Configuration (environment variables)
 
-| Variable          | Used for | Default |
-|-------------------|----------|---------|
-| `OPENAI_API_KEY`  | GPT-5-mini helper calls (paraphrase / hard-language / coref) and GPT-5.1 reasoning | *(required for those calls)* |
-| `VLLM_BASE_URL`   | local reasoning model endpoint (OpenAI-compatible vLLM) | `http://localhost:8016/v1` |
-| `VLLM_MODEL`      | served model id | per `--model` |
-| `STEPGAME_REPORTS`| `:`-separated StepGame report files (alternative to `--data`) | — |
-| `STEPGAME_SAMPLES`| `:`-separated raw StepGame sample files (for question text) | — |
+| Variable          | Used for |
+|-------------------|----------|
+| `OPENAI_API_KEY`  | GPT-5-mini helper calls and GPT-5.1 reasoning |
+| `VLLM_BASE_URL`   | local reasoning model endpoint (OpenAI-compatible vLLM) | 
+| `VLLM_MODEL`      | served model id |
+| `STEPGAME_REPORTS`| `:`-separated StepGame report files (alternative to `--data`) |
+| `STEPGAME_SAMPLES`| `:`-separated raw StepGame sample files (for question text) | 
 
-**No API keys are stored in the source.** They are read from the environment only.
 
 ## Quickstart — the switching experiment
 
@@ -116,17 +101,3 @@ See [`stepgame/README.md`](stepgame/README.md) and [`spartun/README.md`](spartun
 for the full list of models, flags, and the grid experiments.
 
 ---
-
-## Reproducibility notes
-
-* **Thresholds are never hard-coded for the main models.** They are selected on validation
-  and the test split is gated on them. Smaller-model operating points reported in the paper
-  (`(0.85, 0.45)` for Qwen3-8B/14B, `(0.75, 0.30)` for Llama-3.1-8B) live in
-  `common/switching/config.py` and `stepgame/switching/models.py`.
-* **The short-circuit changes cost, not accuracy.** It only skips a signal once the route is
-  already determined, so the routing decision (and therefore accuracy) is identical to the
-  full computation; only token/time cost drops.
-* **Complexity weights are the single source of truth** in `common/switching/config.py`
-  (paper Table 5). StepGame and SpaRTUN differ only in those weights and the saturation caps.
-* Auxiliary grid/analysis scripts read their input/output locations from constants near the
-  top of each file (or from environment variables where noted); set them to your paths.
