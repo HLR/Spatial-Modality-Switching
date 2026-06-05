@@ -9,29 +9,29 @@ spatial reasoning**.
 
 ```
 final_code/
-├── common/                  shared, dataset-agnostic helpers (NO duplication)
-│   ├── llm.py               vLLM + OpenAI clients with token/cost logging
-│   ├── io_utils.py          jsonl / concatenated-json readers + writers
-│   ├── relations.py         relation vocab, normalisation, JSON extraction
-│   ├── metrics.py           switching-policy evaluation + summaries
+├── common/                  
+│   ├── llm.py               vLLM + OpenAI clients 
+│   ├── io_utils.py         
+│   ├── relations.py         relation extraction
+│   ├── metrics.py           switching-policy analysis
 │   └── switching/           the switching metric
-│       ├── config.py        Table-5 complexity weights + caps; per-model thresholds
-│       ├── complexity.py    sat(x,c) + weighted aggregation of C
-│       ├── trust.py         T = 0.6F + 0.4P
-│       ├── shortcircuit.py  the F → C → P cascade
-│       └── thresholds.py    validation grid-search + the test-time gate
+│       ├── config.py        
+│       ├── complexity.py    
+│       ├── trust.py         
+│       ├── shortcircuit.py  for efficiency
+│       └── thresholds.py    selecting thresholds
 │
 ├── stepgame/
-│   ├── switching/           ONE runner for every model (run_switching.py)
-│   ├── grid_experiments/    grid / relation-extraction / mode runners
+│   ├── switching/           has run_switching.py for switching code
+│   ├── grid_experiments/    relation-extraction and grid construction
 │   └── shared/              LLM clients + prompt builders for the grid modes
 │
 ├── spartun/
-│   ├── switching/           SpaRTUN switching runner (runner.py) + analysis
+│   ├── switching/           SpaRTUN switching  
 │   └── grid_experiments/    grid construction, relation extraction, QA runners
 │
 ├── resq/
-│   └── grid_experiments/    ReSQ end-to-end pipeline (resq_md.py) + test_resq.json
+│   └── grid_experiments/    ReSQ pipeline (resq_md.py) 
 │
 ├── requirements.txt
 └── README.md (this file)
@@ -43,7 +43,7 @@ Each dataset folder has its own `README.md` with exact commands.
 
 ## Datasets
 
-We do **not** redistribute the datasets. Download them from the original releases and
+Download them from the original releases and
 point the runners at them (via `--data` / `--input` or the environment variables noted in
 each dataset README).
 
