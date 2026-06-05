@@ -1,4 +1,4 @@
-# res
+# ReSQ
 
 
 **Data.** ReSQ is released alongside SpaRTUN at <https://github.com/HLR/SpaRTUN>; cite
