@@ -2069,7 +2069,7 @@ def main() -> None:
     print(f"Dataset: {dataset.get('name','(unknown)')}")
     print(f"Contexts total: {len(data)}  already done: {len(done_ids)}  to-run: {len(to_run)}")
     print(f"Workers: {NUM_CONTEXT_WORKERS}")
-    print(f"Models: relations + QA (5 modes) + ensemble = {VLLM_MODEL}  (vLLM @ {VLLM_BASE_URL})")
+    print(f"Models: relations + QA (4 modes) + ensemble = {VLLM_MODEL}  (vLLM @ {VLLM_BASE_URL})")
     if GRID_BACKEND == "openai":
         print(f"        story_analysis + grid (gen+repair+prune) = {OPENAI_GRID_MODEL}  (OpenAI, reasoning={OPENAI_GRID_REASONING})")
     else:
