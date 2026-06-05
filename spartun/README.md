@@ -2,8 +2,8 @@
 
 SpaRTUN is a spatial-reasoning benchmark with richer spatial language, logical
 quantifiers, mixed topological/directional (RCC8) relations, and coreference. Data:
-<https://github.com/HLR/SpaRTUN> (cite Mirzaee & Kordjamshidi, 2022 — see the top-level
-README).
+<https://github.com/HLR/SpaRTUN> 
+
 
 ```
 spartun/
@@ -19,9 +19,9 @@ spartun/
     └── cos_runners/          Chain-of-Symbol QA
 ```
 
-## How the switching core is shared
+## Switching method
 
-The switching maths is **not** duplicated — `runner.py` imports it from
+The switching method imports from
 [`common/switching/`](../common/switching/):
 
 | Piece | Source of truth | Value |
@@ -33,9 +33,6 @@ The switching maths is **not** duplicated — `runner.py` imports it from
 | Short-circuit | `common/switching/shortcircuit.py` | skip the Q2 paraphrase wave once F (or F+C) fixes the route |
 | Threshold selection | `common/switching/thresholds.py` | the paper's 4-criteria grid search on validation |
 
-Two non-paper heuristics that were in the old code have been **removed** to match the
-paper: the `k_hop ≥ 4` forced switch and the complexity calibration-scale multiplier
-(which was already `1.0`).
 
 ## Running the switching experiment
 
@@ -49,9 +46,7 @@ python -m spartun.switching.runner --input cor2ef_<model>.json --split test --ou
 ```
 
 Validation uses the first `--val-frac` (default 0.2) of contexts with the **full** pipeline
-(every signal computed, so the grid-search is valid); the test split uses the rest **with
-the short-circuit on**, at the validation-selected thresholds. The test split refuses to run
-without `thresholds.json` (or explicit `--tau-t/--tau-c`).
+(every signal computed, so the grid-search is valid); the test split uses the rest at the validation-selected thresholds. 
 
 ### Useful environment variables
 
@@ -61,10 +56,10 @@ without `thresholds.json` (or explicit `--tau-t/--tau-c`).
   reasoning model so Q1, Q2 and Q3 all run on `VLLM_MODEL` with no external API.
 * `SWITCH_Q3_CACHE=<path>` — reuse complexity from a prior trust file (skips the Q3 call).
 
-## Grid experiments (end-to-end)
+## Grid experiments
 
 1. **Relation extraction** — `relation_extraction/extract_relations_pipeline.py` →
-   `cor2ef_all_173_<model>.json`.
+   `cor2ef_all_<model>.json`.
 2. **Grid QA** — `grid_qa_runners/run_pruned_grid.py` / `run_full_grid.py`
    (`--model --input cor2ef_*.json --output ...`).
 3. **Text / triples QA** — `text_qa_runner/run_text_triples_qa.py`.
