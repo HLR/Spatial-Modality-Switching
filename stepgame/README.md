@@ -2,8 +2,7 @@
 
 StepGame is a multi-hop spatial-reasoning benchmark of controlled relation chains with
 distractor sentences. We use the **`correct_clean`** split from
-<https://github.com/Fangjun-Li/SpatialLM-StepGame/tree/main/data/correct_clean>
-(cite Mirzaee & Kordjamshidi, 2022 — see the top-level README).
+<https://github.com/Fangjun-Li/SpatialLM-StepGame/tree/main/data/correct_clean> .
 
 ```
 stepgame/
@@ -24,11 +23,6 @@ stepgame/
 
 ## Switching experiment
 
-The five near-identical `run_switchstep_<model>.py` drivers are gone; pick a model with
-`--model` instead. The dataset-agnostic switching maths lives in
-[`common/switching/`](../common/switching/); this package only adds StepGame's prompts,
-feature extraction, and data loading.
-
 ```bash
 # validation: run the full pipeline, grid-search + SAVE thresholds (thresholds.json)
 python -m stepgame.switching.run_switching --model qwen8b --split val \
@@ -48,17 +42,7 @@ Models: `qwen8b`, `qwen14b`, `qwen32b`, `llama8b`, `llama70b`, `gpt51`. Validati
 override). Outputs land in `--out-dir`: `validation_results.jsonl`, `test_results.jsonl`,
 `thresholds.json`, `validation_sweep.json`, `test_summary.json`, `sample_manifest.json`.
 
-**Complexity weights** (paper Table 5, StepGame row): `SB .20 / SD .15 / CL .20 / HL .25 /
-DB .10 / EL .10 / CF 0`, caps `SB c=5, CL c=5, EL c=6`. Defined once in
-[`common/switching/config.py`](../common/switching/config.py).
 
-### Input format
-
-A "report" record is a pre-gridded StepGame instance carrying `meta.dataset_id`,
-`meta.k_hop`, the story (`story` or `story_sentences`), the ground-truth relation, and a
-grid-solver result (`reasoning_modes.grid_unified.correct`). The runner samples 125 records
-per hop (1–10), splits a stratified validation set, and recovers the question text from raw
-sample files when needed (`--samples` / `STEPGAME_SAMPLES`).
 
 ## Grid experiments
 
