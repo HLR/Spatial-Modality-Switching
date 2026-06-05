@@ -256,7 +256,7 @@ def build_pruned_fg_grid_for_question(
 
 
 if __name__ == "__main__":
-    with open("/home/ubuntu/spartun/cor2ef_all_173_combined_qwen332b.json") as f:
+    with open("relations.json") as f:
         data = json.load(f)
     rec = next(r for r in data["data"] if r["identifier"] == "3544-2")
     q = next(q for q in rec["questions"] if q["q_id"] == 4)["question"]

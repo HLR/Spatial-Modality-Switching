@@ -3,14 +3,14 @@ Run ONLY the ToT-CoT pipeline (their 2-stage: cot_prompt → chain, then
 ToT_CoT.txt with the chain → final answer) on the 4000 evaluation samples.
 
 Designed to complement the existing per-sample reports that already have
-grid_3step / grid_unified / text_only / text_rels / rels_only — this just
+grid_3step / grid_unified / text_only / rels_only  — this just
 adds the ToT-CoT result so the four can be compared head-to-head.
 
 Per sample we record per-call tokens + elapsed_s, chain text, and the
 predicted label vs gold.
 
 Usage:
-    python3 run_totcot_4000.py [input.jsonl=new_4000_samples.jsonl] \\
+    python3 run_totcot.py [input.jsonl=samples.jsonl] \\
                                [output.jsonl=totcot_4000_reports.jsonl] \\
                                [limit] [workers=12]
 
@@ -153,7 +153,7 @@ def run(input_jsonl, output_jsonl, limit=None, max_workers=12, timeout_s=890):
 
 
 if __name__ == "__main__":
-    inp = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/stepgame/new_4000_samples.jsonl"
+    inp = sys.argv[1] if len(sys.argv) > 1 else "samples.jsonl"
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "totcot_4000_reports.jsonl")
     lim = int(sys.argv[3]) if len(sys.argv) > 3 else None
     wks = int(sys.argv[4]) if len(sys.argv) > 4 else 12

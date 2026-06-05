@@ -3,7 +3,6 @@ Unified Qwen 3 32B reasoning runner. Three pipelines, all on the same data,
 with independent ON/OFF toggles so you can compare apples-to-apples:
 
    --run-text-only        text-only baseline       (prompts from textonly.ipynb)
-   --run-triples          text + extracted triples (prompts from textonly.ipynb)
    --run-grid             3-prompt grid pipeline    (prompts_lib_quat + grid)
 
 Plus the iteration controls you asked for:
@@ -30,7 +29,7 @@ Example:
        --grid-field full_grid_used__repaired \
        --out gridfix/qwen32b_compare.jsonl \
        --skip 0 --limit 10 \
-       --run-text-only --run-triples --run-grid
+       --run-text-only --run-triples-only --run-grid
 """
 
 from __future__ import annotations
@@ -49,10 +48,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from gridfix.text_prompts import (
     build_yn_text_only_prompt,
-    build_yn_text_relations_prompt,
     build_yn_triples_only_prompt,
     build_fr_text_only_prompt,
-    build_fr_text_relations_prompt,
     build_fr_triples_only_prompt,
 )
 from gridfix.prompts_direct import build_direct_yn, build_direct_fr
@@ -347,7 +344,7 @@ def main():
     ap.add_argument("--story-field", default="story")
     ap.add_argument("--relations-field",
                     default="predicted_relations_coref_fixed",
-                    help="Field for the extracted triples used by --run-triples.")
+                    help="Field for the extracted triples used by --run-triples-only.")
     ap.add_argument("--question-list-key", default="questions")
 
     # iteration controls
@@ -359,8 +356,6 @@ def main():
 
     # the toggles
     ap.add_argument("--run-text-only", action="store_true")
-    ap.add_argument("--run-triples", action="store_true",
-                    help="Run text + extracted triples baseline.")
     ap.add_argument("--run-triples-only", action="store_true",
                     help="Run extracted triples (NO story) baseline.")
     ap.add_argument("--run-grid", action="store_true",
@@ -405,9 +400,9 @@ def main():
 
     args = ap.parse_args()
 
-    if not (args.run_text_only or args.run_triples or args.run_triples_only
+    if not (args.run_text_only or args.run_triples_only
             or args.run_grid or args.run_pruned_grid):
-        ap.error("Pick at least one of --run-text-only / --run-triples / "
+        ap.error("Pick at least one of --run-text-only / "
                  "--run-triples-only / --run-grid / --run-pruned-grid.")
 
     lm = _make_llm(args.model, args.base_url, args.api_key,
@@ -455,7 +450,6 @@ def main():
 
     counters: Dict[str, Dict[str, int]] = {
         "text_only": {"ran": 0, "correct": 0},
-        "text_triples": {"ran": 0, "correct": 0},
         "triples_only": {"ran": 0, "correct": 0},
         "grid_full": {"ran": 0, "correct": 0},
         "grid_full_three_prompt": {"ran": 0, "correct": 0},
@@ -589,22 +583,6 @@ def main():
                 _bump("triples_only", ok)
             _safe("triples_only", _r)
 
-        if args.run_triples and _need("text_triples"):
-            def _r():
-                if is_yn:
-                    p = build_yn_text_relations_prompt(story, relations, question, candidates)
-                else:
-                    p = build_fr_text_relations_prompt(story, relations, question, candidates)
-                raw, parsed, t, usage = _ollama_with_retry(lm, p, args.max_retries)
-                sel = parsed.get("selected_option")
-                ok = _check_multi(sel, gold)
-                entry["text_triples"] = {
-                    "selected_option": sel, "justification": parsed.get("justification"),
-                    "raw": raw, "correct": ok, "time_s": t, "tokens": usage,
-                }
-                _bump("text_triples", ok)
-            _safe("text_triples", _r)
-
         if args.run_grid and full_grid.strip():
             want_three = args.grid_pipeline in ("three-prompt", "both")
             want_direct = args.grid_pipeline in ("direct", "both")
@@ -680,7 +658,7 @@ def main():
                 if not line.strip():
                     continue
                 e = json.loads(line)
-                for k in ("text_only", "text_triples", "triples_only",
+                for k in ("text_only", "triples_only",
                           "grid_full_three_prompt", "grid_full_direct"):
                     block = e.get(k)
                     if not isinstance(block, dict):

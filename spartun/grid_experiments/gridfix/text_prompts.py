@@ -1,6 +1,6 @@
 """
 Text-only and text-with-triples prompts — lifted verbatim from
-textonly.ipynb (build_*_text_only_prompt and build_*_text_relations_prompt),
+textonly.ipynb (build_*_text_only_prompt),
 plus the few-shot examples it uses, so the comparison is apples-to-apples
 with your existing text baseline.
 """
@@ -160,48 +160,6 @@ Think step by step, then output JSON.
 """
 
 
-def build_yn_text_relations_prompt(story: List[str], relations: Any,
-                                   question: str,
-                                   candidates: List[str]) -> str:
-    story_text = " ".join(s.strip() for s in story
-                          if isinstance(s, str) and s.strip())
-    rels = _relations_to_lines(relations)
-    rel_block = "\n".join(f"  - {r}" for r in rels) if rels else "  (none extracted)"
-    return f"""\
-You are a spatial reasoning expert. Answer YES/NO questions using a story AND a list of extracted
-spatial relations.
-
-RULES:
-- The relation list gives you symbolic triples: <entity> <relation> <entity>.
-  Relations: above, below, left, right, front, behind, near, far, dc, ec, po, tpp, ntpp, tppi, ntppi.
-- If the story and the relation list conflict, prefer the relation list.
-- Think step by step.
-- Your final answer must be exactly one candidate.
-- Output ONLY valid JSON – no text outside the JSON block.
-- JSON schema (strict):
-  {{"chain_of_thought": "...", "selected_option": "Yes or No", "justification": "one sentence"}}
-
-WORKED EXAMPLES:
-{_YN_FEWSHOT}
-────────────────────────────────────────────────────────────
-NOW ANSWER THE FOLLOWING:
-
-Story: {story_text}
-
-Extracted spatial relations:
-{rel_block}
-
-Question: {question}
-Candidates: {_cand_str(candidates)}
-
-Think step by step, then output JSON.
-"""
-
-
-# ---------------------------------------------------------------------------
-# FR
-# ---------------------------------------------------------------------------
-
 def build_fr_text_only_prompt(story: List[str], question: str,
                               candidates: List[str]) -> str:
     story_text = " ".join(s.strip() for s in story
@@ -308,45 +266,6 @@ WORKED EXAMPLES:
 {_FR_FEWSHOT}
 ────────────────────────────────────────────────────────────
 NOW ANSWER THE FOLLOWING:
-
-Extracted spatial relations:
-{rel_block}
-
-Question: {question}
-Candidates: {_cand_str(candidates)}
-
-Think step by step, then output JSON.
-"""
-
-
-def build_fr_text_relations_prompt(story: List[str], relations: Any,
-                                   question: str,
-                                   candidates: List[str]) -> str:
-    story_text = " ".join(s.strip() for s in story
-                          if isinstance(s, str) and s.strip())
-    rels = _relations_to_lines(relations)
-    rel_block = "\n".join(f"  - {r}" for r in rels) if rels else "  (none extracted)"
-    return f"""\
-You are a spatial reasoning expert. Answer spatial fill-in questions using a story AND a list of
-extracted spatial relations.
-
-RULES – READ CAREFULLY:
-1. The relation list gives symbolic triples: <entity> <relation> <entity>.
-2. Directional relations describe the FIRST entity relative to the SECOND.
-3. Topology: dc, ec, po, tpp, ntpp, tppi, ntppi (containment + overlap).
-4. CONTAINMENT RULE: if a containment relation holds, do NOT also output directional labels.
-5. Inheritance: an entity inside a container inherits the container's external relations.
-6. If story and relations conflict, PREFER the relations list.
-7. Select ALL candidates that are simultaneously true.
-- Output ONLY valid JSON. Schema (strict):
-  {{"chain_of_thought": "...", "selected_option": ["LABEL", ...], "justification": "one sentence"}}
-
-WORKED EXAMPLES:
-{_FR_FEWSHOT}
-────────────────────────────────────────────────────────────
-NOW ANSWER THE FOLLOWING:
-
-Story: {story_text}
 
 Extracted spatial relations:
 {rel_block}

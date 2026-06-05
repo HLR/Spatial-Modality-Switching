@@ -61,7 +61,7 @@ def _read_key():
     # Key comes from the environment only (never scraped from source files).
     return os.environ.get("OPENAI_API_KEY", "")
 
-class GPT51ChatModel:
+class GPTChatModel:
     def __init__(self, model="gpt-5.1", default_max_tokens=4096, effort=None):
         self.model = model
         key = _read_key()

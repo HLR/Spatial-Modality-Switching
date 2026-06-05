@@ -14,7 +14,7 @@ from sentence_to_relation import sentence_to_relation as S2R
 lm2 = rq.lm2; timed_invoke = rq.timed_invoke
 WORKERS = int(os.environ.get("WORKERS", "8"))
 N_PER_HOP = int(os.environ.get("N_PER_HOP", "25"))
-SRC = "/home/ubuntu/stepgame/overnight_smoke/relext_v3_5k_out.jsonl"
+SRC = "/home/ubuntu/stepgame/overnight_smoke/relext_out.jsonl"
 
 NORM = {"upperleft":"upper-left","upperright":"upper-right","lowerleft":"lower-left","lowerright":"lower-right",
         "over":"above","above":"above","under":"below","below":"below","left":"left","right":"right","overlap":"overlap"}

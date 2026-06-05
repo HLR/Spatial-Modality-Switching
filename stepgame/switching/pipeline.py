@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from common.llm import GPT51ChatModel, OpenAIResponsesClient, VLLMClient
+from common.llm import GPTChatModel, OpenAIResponsesClient, VLLMClient
 from common.relations import (
     DIAGONAL_SET, INVERSE_REL, REL_OPTIONS_NO_DK, compute_correct, extract_answer,
     extract_json_object, find_entities, normalize_relation, split_sentences,
@@ -215,7 +215,7 @@ class StepGamePipeline:
         self.cfg = COMPLEXITY_CONFIGS["stepgame"]
         self._gpt = OpenAIResponsesClient(model_cfg.gpt_model)
         if model_cfg.uses_gpt_reasoner:
-            self._gpt_reasoner = GPT51ChatModel(model=model_cfg.vllm_model)
+            self._gpt_reasoner = GPTChatModel(model=model_cfg.vllm_model)
             self._vllm = None
         else:
             self._gpt_reasoner = None

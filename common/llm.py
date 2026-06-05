@@ -9,7 +9,7 @@ Two backends, one tiny interface each returning ``(text, token_info)`` where
   - :class:`OpenAIResponsesClient` OpenAI ``responses`` API (GPT-5-mini), used
                                    for paraphrase / flip / hard-language / coref
                                    feature generation inside the switching core.
-  - :class:`GPT51ChatModel`        OpenAI ``chat.completions`` (GPT-5.1) with a
+  - :class:`GPTChatModel`        OpenAI ``chat.completions`` (GPT-5.1) with a
                                    shared USD cost ledger, used as a drop-in
                                    reasoning model for the grid experiments.
 
@@ -176,7 +176,7 @@ class OpenAIResponsesClient:
 # ============================================================
 # GPT-5.1 chat-completions model with a shared USD cost ledger
 # ============================================================
-class GPT51ChatModel:
+class GPTChatModel:
     """Drop-in reasoning model that mirrors the vLLM chat interface but talks to
     OpenAI ``gpt-5.1`` via ``chat.completions``.  A shared on-disk ledger caps
     total spend across sequential stages.  Used by the grid experiments."""

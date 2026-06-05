@@ -14,11 +14,11 @@ stepgame/
 │   ├── data.py           data loading + stratified validation/test split
 │   └── analysis/         accuracy/cost tables, plots, ablations, correlations
 ├── grid_experiments/     grid / relation / mode runners
-│   ├── run_phase1_5k.py   line-by-line extraction -> grid -> 4 reasoning modes (the grid pipeline)
-│   ├── run_fullgrid_unified_only.py / run_coords_modes.py / run_totcot_4000.py
+│   ├── run_phase1.py   line-by-line extraction -> grid -> 4 reasoning modes (the grid pipeline)
+│   ├── run_fullgrid_unified_only.py / run_coords_modes.py / run_totcot.py
 │   └── zeroshot_baseline/ relation-extraction 0-shot single-call baselines
 └── shared/               grid_pipeline.py (core vLLM client + prompts + extraction + grid solver),
-                          gpt51_lm.py (GPT-5.1 shim), sentence_to_relation.py (regex GT)
+                          gpt_lm.py (GPT-5.1 shim), sentence_to_relation.py (regex GT)
 ```
 
 ## Switching experiment
@@ -50,7 +50,7 @@ override). Outputs land in `--out-dir`: `validation_results.jsonl`, `test_result
 the thread-safe `lm2` model object, every reasoning-mode prompt builder, and the
 line-by-line `extract_relations_with_sources`. Mode scripts do `import grid_pipeline as rq`
 and use `rq.lm2`. Swap models with `VLLM_MODEL`; swap to GPT-5.1 by assigning
-`rq.lm2 = gpt51_lm.GPT51ChatModel()`. `shared/sentence_to_relation.py` is the regex ground
+`rq.lm2 = gpt_lm.GPTChatModel()`. `shared/sentence_to_relation.py` is the regex ground
 truth used by the F1 / extraction-quality comparisons.
 
 Grid/analysis scripts take their input/output locations from constants near the top of each

@@ -73,7 +73,7 @@ def setting_llama70b(trust_file, name):
         "dataset": "SpaRTUN",
         "model": "Llama-3.1-70B",
         "name": name,
-        "gold_json": "/home/ubuntu/spartun/cor2ef_all_173_llama31_70b.json",
+        "gold_json": "relations.json",
         # prediction files: (path, field, selected_path)
         "text":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_text_triples.jsonl", "text_only",   "selected_option"),
         "grid":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_pruned_grid_fg.jsonl", "pruned_grid", "parsed.selected_option"),
@@ -118,7 +118,7 @@ def setting_qwen32b(trust_file, name):
         "dataset": "SpaRTUN",
         "model": "Qwen3-32B",
         "name": name,
-        "gold_json": "/home/ubuntu/spartun/cor2ef_all_173_qwen3_32b_FULL_clean.json",
+        "gold_json": "relations.json",
         "text":     ("/home/ubuntu/spartun/gridfix/_synth_qwen32b_text_triples_from_trust.jsonl", "text_only",    "selected_option"),
         "grid":     ("/home/ubuntu/spartun/gridfix/qwen32b_pruned_grid_fg.jsonl",                 "pruned_grid",  "parsed.selected_option"),
         "relation": ("/home/ubuntu/spartun/gridfix/_synth_qwen32b_text_triples_from_trust.jsonl", "triples_only", "selected_option"),

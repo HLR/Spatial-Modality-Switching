@@ -1,12 +1,12 @@
 """Unified full-grid QA runner for SpaRTUN — model-agnostic.
 
-Reads cor2ef_*.json, builds the FULL FG grid per question (no pruning), and
+Reads relations.json, builds the FULL FG grid per question (no pruning), and
 calls the vLLM model. Replaces per-model run_full_grid_<model>.py files.
 
 Example:
   python run_full_grid.py \
     --model Qwen/Qwen3-32B-FP8 \
-    --input /home/ubuntu/spartun/cor2ef_all_173_combined_qwen332b.json \
+    --input relations.json \
     --output /home/ubuntu/spartun/gridfix/qwen32b_full_grid.jsonl \
     --temperature 0.0 --max-tokens 6000 --thinking --workers 12
 """

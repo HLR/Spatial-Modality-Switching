@@ -2309,7 +2309,7 @@ def gold_coarse_from_label(label: str) -> str:
     return FINE_TO_COARSE.get(lab, "")
 
 # =========================
-# Extra reasoning modes: text-only, text+relations, relations-only
+# Extra reasoning modes: text-only, relations-only
 # (2-shot, examples are shared across all three modes)
 # =========================
 
@@ -2365,13 +2365,6 @@ def _shot_text_only(shot):
             f"Answer: {{\"answer\": \"{shot['answer']}\"}}")
 
 
-def _shot_text_rels(shot):
-    return (f"Story: {_fmt_story(shot['sentences'])}\n"
-            f"Triples: {_fmt_triples(shot['triples'])}\n"
-            f"Question: {shot['question']}\n"
-            f"Answer: {{\"answer\": \"{shot['answer']}\"}}")
-
-
 def _shot_rels_only(shot):
     return (f"Triples: {_fmt_triples(shot['triples'])}\n"
             f"Question: {shot['question']}\n"
@@ -2382,13 +2375,6 @@ def build_text_only_prompt(story: str, question: str) -> str:
     shots = "\n\n".join(_shot_text_only(s) for s in REASONING_SHOTS)
     return (f"{_REASONING_PREFACE}\n\nExamples:\n{shots}\n\n"
             f"Now solve:\nStory: {story}\nQuestion: {question}\nAnswer:")
-
-
-def build_text_rels_prompt(story: str, triples: List[Dict[str, str]], question: str) -> str:
-    shots = "\n\n".join(_shot_text_rels(s) for s in REASONING_SHOTS)
-    return (f"{_REASONING_PREFACE}\n\nExamples:\n{shots}\n\n"
-            f"Now solve:\nStory: {story}\nTriples: {_fmt_triples(triples)}\n"
-            f"Question: {question}\nAnswer:")
 
 
 def build_rels_only_prompt(triples: List[Dict[str, str]], question: str) -> str:
@@ -2589,18 +2575,12 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
     rels_pred = extracted["relations"]
 
     # 1b) three extra reasoning modes that share the same 2-shot examples:
-    #     text-only, text+relations, relations-only
+    #     text-only, relations-only
     _b = lm2.log_size()
     text_only_mode = _run_reasoning_mode(
         build_text_only_prompt(story, question), label_gt, timeout_s
     )
     _t_section["text_only"] = (_b, lm2.log_size())
-
-    _b = lm2.log_size()
-    text_rels_mode = _run_reasoning_mode(
-        build_text_rels_prompt(story, rels_pred, question), label_gt, timeout_s
-    )
-    _t_section["text_rels"] = (_b, lm2.log_size())
 
     _b = lm2.log_size()
     rels_only_mode = _run_reasoning_mode(
@@ -2750,7 +2730,6 @@ def validate_single_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict
         },
         "reasoning_modes": {
             "text_only": text_only_mode,
-            "text_rels": text_rels_mode,
             "rels_only": rels_only_mode,
             "grid_unified": grid_unified_mode,
         },
@@ -2863,7 +2842,7 @@ def validate_jsonl(input_jsonl: str, output_jsonl: str, limit: Optional[int] = N
 # =========================
 if __name__ == "__main__":
     import sys
-    input_jsonl = sys.argv[1] if len(sys.argv) > 1 else "./new_1000_samples.jsonl"
+    input_jsonl = sys.argv[1] if len(sys.argv) > 1 else "./samples.jsonl"
     output_jsonl = sys.argv[2] if len(sys.argv) > 2 else "./qwen332b_vllm_new1000_reports.jsonl"
     limit_arg = int(sys.argv[3]) if len(sys.argv) > 3 else None
     workers = int(sys.argv[4]) if len(sys.argv) > 4 else 12

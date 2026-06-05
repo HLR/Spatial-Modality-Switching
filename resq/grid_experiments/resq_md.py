@@ -7,7 +7,7 @@ Pipeline stages per context:
   2) Grid generation       -> 5x5 ASCII grid (+ optional repair pass)
   3) Per question:
        a) Entity selection / grid pruning (question-aware)
-       b) QA in 5 modes: text_only, relations_only, text_relations,
+       b) QA in 4 modes: text_only, relations_only,
           grid_only_full, grid_only_pruned
 
 Key changes vs the OpenAI/GPT-5.1 version:
@@ -1632,22 +1632,6 @@ QUESTION:
 {schema}
 """
 
-PROMPT_TEXT_RELATIONS = r"""
-You answer a multiple-choice question using the STORY and the TRIPLES.
-Triples are JSON {"head","relation","tail"} read as REL(head, tail).
-
-STORY:
-{story_text}
-
-TRIPLES:
-{triples_text}
-
-QUESTION:
-{question}
-
-{schema}
-"""
-
 PROMPT_GRID_ONLY = r"""
 You answer a multiple-choice question using the SCENE GRID below.  The
 grid has TWO parts:
@@ -1765,26 +1749,25 @@ def llm_answer(prompt: str, candidates: List[str]) -> Tuple[str, Dict[str, Any]]
 ENSEMBLE_PROMPT = r"""
 You are an expert ensemble decoder for a spatial-reasoning QA system.
 
-Five expert solvers have each produced a (justification, answer) pair for the
+Four expert solvers have each produced a (justification, answer) pair for the
 SAME multiple-choice QUESTION.  Each solver had a different view of the data:
 
   - text_only        : just the original STORY text.
   - relations_only   : just the extracted TRIPLES (head, relation, tail).
-  - text_relations   : STORY + TRIPLES.
   - grid_only_full   : a hierarchical ROW/COL TREE rendered from STORY + TRIPLES.
   - grid_only_pruned : a question-aware pruned subset of the same tree.
 
-Your job: read all five (justification, answer) pairs and pick the SINGLE BEST
-final answer.  You should NOT simply majority-vote — if four solvers agree but
-their reasoning is flawed and the fifth provides a correct, well-grounded
-justification, prefer the fifth.
+Your job: read all four (justification, answer) pairs and pick the SINGLE BEST
+final answer.  You should NOT simply majority-vote — if most solvers agree but
+their reasoning is flawed and another provides a correct, well-grounded
+justification, prefer that one.
 
 Decision rules:
 - For LEFT/RIGHT/ABOVE/BELOW questions, prefer solvers whose justification cites
   explicit coordinates / triples / cells.
 - For FRONT/BEHIND questions, trust solvers that reference the #front/#behind
   tag explicitly; column position alone is NOT sufficient.
-- For NEAR/FAR questions, prefer text_only / text_relations when triples are
+- For NEAR/FAR questions, prefer text_only when triples are
   silent on NEAR/FAR — proximity is largely commonsense.
 - For containment / part-of (RCC8) questions, prefer solvers that read STORY
   directly ("a room with X" patterns).
@@ -1809,15 +1792,11 @@ EXPERT 2 — relations_only:
   answer: {a_rel}
   justification: {j_rel}
 
-EXPERT 3 — text_relations:
-  answer: {a_tr}
-  justification: {j_tr}
-
-EXPERT 4 — grid_only_full:
+EXPERT 3 — grid_only_full:
   answer: {a_gf}
   justification: {j_gf}
 
-EXPERT 5 — grid_only_pruned:
+EXPERT 4 — grid_only_pruned:
   answer: {a_gp}
   justification: {j_gp}
 """
@@ -1838,8 +1817,6 @@ def ensemble_answer(question: str,
               .replace("{j_text}", _trim(per_mode["text_only"]["justification"]))
               .replace("{a_rel}",  per_mode["relations_only"]["answer"])
               .replace("{j_rel}",  _trim(per_mode["relations_only"]["justification"]))
-              .replace("{a_tr}",   per_mode["text_relations"]["answer"])
-              .replace("{j_tr}",   _trim(per_mode["text_relations"]["justification"]))
               .replace("{a_gf}",   per_mode["grid_only_full"]["answer"])
               .replace("{j_gf}",   _trim(per_mode["grid_only_full"]["justification"]))
               .replace("{a_gp}",   per_mode["grid_only_pruned"]["answer"])
@@ -1915,7 +1892,7 @@ def run_one_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
         print("\nGRID:\n", grid_ascii)
 
     per_question = []
-    mode_correct = {"text_only": 0, "relations_only": 0, "text_relations": 0,
+    mode_correct = {"text_only": 0, "relations_only": 0,
                     "grid_only_full": 0, "grid_only_pruned": 0, "ensemble": 0}
     mode_total = 0
     timings["questions"] = []
@@ -1939,32 +1916,28 @@ def run_one_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
         prune_timing = {"total_sec": _secs(t_prune0)}
         selected_entities = pruned_obj.get("selected_entities", []) or []
 
-        # 3b) QA in 5 modes
+        # 3b) QA in 4 modes
         p_text = PROMPT_TEXT_ONLY.replace("{story_text}", story_text).replace("{question}", qtext).replace("{schema}", schema)
         p_rel  = PROMPT_RELATIONS_ONLY.replace("{triples_text}", triples_text).replace("{question}", qtext).replace("{schema}", schema)
-        p_tr   = PROMPT_TEXT_RELATIONS.replace("{story_text}", story_text).replace("{triples_text}", triples_text).replace("{question}", qtext).replace("{schema}", schema)
         p_grid_full   = PROMPT_GRID_ONLY.replace("{grid_ascii}", grid_ascii).replace("{triples_text}", triples_text).replace("{question}", qtext).replace("{schema}", schema)
         p_grid_pruned = PROMPT_GRID_ONLY.replace("{grid_ascii}", pruned_grid_ascii).replace("{triples_text}", triples_text).replace("{question}", qtext).replace("{schema}", schema)
 
-        # Run the 5 base modes in parallel for speed
+        # Run the 4 base modes in parallel for speed
         t_q0 = _now()
-        with ThreadPoolExecutor(max_workers=5) as ex_q:
+        with ThreadPoolExecutor(max_workers=4) as ex_q:
             f_text = ex_q.submit(llm_answer_timed, p_text, candidates)
             f_rel  = ex_q.submit(llm_answer_timed, p_rel, candidates)
-            f_tr   = ex_q.submit(llm_answer_timed, p_tr, candidates)
             f_gf   = ex_q.submit(llm_answer_timed, p_grid_full, candidates)
             f_gp   = ex_q.submit(llm_answer_timed, p_grid_pruned, candidates)
             raw_text, out_text, t_text = f_text.result()
             raw_rel,  out_rel,  t_relq = f_rel.result()
-            raw_tr,   out_tr,   t_trq  = f_tr.result()
             raw_gf,   out_gf,   t_gf   = f_gf.result()
             raw_gp,   out_gp,   t_gp   = f_gp.result()
 
-        # Ensemble decoder (sees all 5 answers + justifications)
+        # Ensemble decoder (sees all 4 answers + justifications)
         per_mode_views = {
             "text_only":        out_text,
             "relations_only":   out_rel,
-            "text_relations":   out_tr,
             "grid_only_full":   out_gf,
             "grid_only_pruned": out_gp,
         }
@@ -1977,7 +1950,7 @@ def run_one_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "q_index": qi,
             "total_question_sec": _secs(t_q0, t_q1),
             "grid_prune": prune_timing,
-            "text_only": t_text, "relations_only": t_relq, "text_relations": t_trq,
+            "text_only": t_text, "relations_only": t_relq,
             "grid_only_full": t_gf, "grid_only_pruned": t_gp,
             "ensemble": t_ens,
         })
@@ -2008,8 +1981,6 @@ def run_one_context(ctx: Dict[str, Any]) -> Dict[str, Any]:
                                 "answer": out_text.get("answer", ""), "lm_correct": is_correct(out_text)},
             "relations_only": {"raw": raw_rel, "justification": out_rel.get("justification", ""),
                                 "answer": out_rel.get("answer", ""), "lm_correct": is_correct(out_rel)},
-            "text_relations": {"raw": raw_tr, "justification": out_tr.get("justification", ""),
-                                "answer": out_tr.get("answer", ""), "lm_correct": is_correct(out_tr)},
             "grid_only_full": {"raw": raw_gf, "justification": out_gf.get("justification", ""),
                                 "answer": out_gf.get("answer", ""), "lm_correct": is_correct(out_gf)},
             "grid_only_pruned": {"raw": raw_gp, "justification": out_gp.get("justification", ""),
@@ -2137,7 +2108,7 @@ def main() -> None:
             if PRINT_PROGRESS:
                 cs = result.get("context_summary", {}) if isinstance(result, dict) else {}
                 summary_bits = []
-                for m in ["relations_only", "text_relations", "grid_only_pruned", "ensemble"]:
+                for m in ["relations_only", "grid_only_pruned", "ensemble"]:
                     info = cs.get(m, {})
                     if info.get("total"):
                         summary_bits.append(f"{m}={info['correct']}/{info['total']}")
@@ -2149,7 +2120,7 @@ def main() -> None:
     counts = defaultdict(int); totals = defaultdict(int)
     for r in all_results:
         cs = r.get("context_summary", {}) if isinstance(r, dict) else {}
-        for m in ["text_only", "relations_only", "text_relations",
+        for m in ["text_only", "relations_only",
                   "grid_only_full", "grid_only_pruned", "ensemble"]:
             counts[m] += int(cs.get(m, {}).get("correct", 0) or 0)
             totals[m] += int(cs.get(m, {}).get("total", 0) or 0)

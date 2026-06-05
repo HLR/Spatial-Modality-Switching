@@ -1,7 +1,7 @@
 """
 Rebuilt end-to-end relation-extraction pipeline for SpartUN-style stories.
 
-Reconstructs (from the precomputed cor2ef_*.json outputs) the full multi-stage
+Reconstructs (from the precomputed relations.json outputs) the full multi-stage
 flow that was lost:
 
   1) Pre-process the story:
@@ -26,7 +26,7 @@ flow that was lost:
      All originals + prompts + raw outputs are logged into
      predicted_relations_coref_logs.
 
-  5) Write back the same schema as cor2ef_*.json:
+  5) Write back the same schema as relations.json:
        line_relations[i] = {line_index, story_line, prompt, model_output,
                             parsed, (optional) model_output_gpt5_mini,
                             (optional) parsed_gpt5_mini}

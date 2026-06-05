@@ -1,6 +1,6 @@
 """Unified pruned-grid QA runner for SpaRTUN — model-agnostic.
 
-Reads cor2ef_*.json (predicted_relations_coref_fixed), builds the pruned FG
+Reads relations.json (predicted_relations_coref_fixed), builds the pruned FG
 grid per question via gridfix.pruned_grid_fg, and calls the vLLM model.
 
 Replaces the per-model run_pruned_grid_fg_<model>.py files.
@@ -8,7 +8,7 @@ Replaces the per-model run_pruned_grid_fg_<model>.py files.
 Example:
   python run_pruned_grid.py \
     --model Qwen/Qwen3-32B-FP8 \
-    --input  /home/ubuntu/spartun/cor2ef_all_173_combined_qwen332b.json \
+    --input  relations.json \
     --output /home/ubuntu/spartun/gridfix/qwen32b_pruned_grid_fg.jsonl \
     --base-url http://localhost:8016/v1 \
     --temperature 0.0 --max-tokens 6000 --thinking --workers 12
@@ -44,7 +44,7 @@ def parse_json(raw):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="vLLM model id (sets VLLM_MODEL)")
-    ap.add_argument("--input", required=True, help="cor2ef_*.json with predicted_relations_coref_fixed")
+    ap.add_argument("--input", required=True, help="relations.json with predicted_relations_coref_fixed")
     ap.add_argument("--output", required=True, help="output .jsonl")
     ap.add_argument("--base-url", default=os.environ.get("VLLM_BASE_URL", "http://localhost:8016/v1"))
     ap.add_argument("--subset-keys", default=None, help="optional .jsonl with {identifier,q_id} to restrict")

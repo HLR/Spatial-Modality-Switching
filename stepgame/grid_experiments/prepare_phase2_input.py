@@ -1,5 +1,5 @@
 """
-Convert Phase 1 output (`qwen14b_5k_phase1.jsonl`) into a flat input file
+Convert Phase 1 output (`phase1.jsonl`) into a flat input file
 usable by ToT-CoT, full-grid, and coords runners.
 
 Each output record has the top-level fields all Phase-2 scripts expect:
@@ -39,7 +39,7 @@ def main():
         sys.exit(1)
     inp = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
-        HERE, "qwen14b_5k_phase2_input.jsonl"
+        HERE, "phase2_input.jsonl"
     )
 
     with open(inp, "r", encoding="utf-8") as f:

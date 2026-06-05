@@ -1,12 +1,12 @@
 """
-Phase 1 runner: end-to-end LM (default Qwen3-14B via VLLM_MODEL env var) on
-the 5000-sample input.
+Phase 1 runner: end-to-end LM (model via VLLM_MODEL env var) on
+the input file.
 
 Per sample:
   - Relation extraction (LM, two-stage per sentence)
   - Build pruned_grid + full_grid from extracted relations (no LM)
-  - Run 4 reasoning modes via vLLM:
-      text_only, text_rels, rels_only, grid_unified (pruned grid)
+  - Run 3 reasoning modes via vLLM:
+      text_only, rels_only, grid_unified (pruned grid)
 
 Skips the 3-step grid solver entirely (per user — too expensive).
 
@@ -14,7 +14,7 @@ Per-call tokens + elapsed_s are tracked everywhere by the VLLMChatModel
 thread-local log. Output preserves all of that.
 
 Usage:
-    VLLM_MODEL=Qwen/Qwen3-14B-FP8 python3 run_phase1_5k.py \\
+    VLLM_MODEL=Qwen/Qwen3-14B-FP8 python3 run_phase1.py \\
         <input.jsonl> [output.jsonl] [limit] [workers=12]
 """
 
@@ -42,7 +42,6 @@ normalize_pruned_grid = rq.normalize_pruned_grid
 parse_question_agents = rq.parse_question_agents
 parse_reasoning_label = rq.parse_reasoning_label
 build_text_only_prompt = rq.build_text_only_prompt
-build_text_rels_prompt = rq.build_text_rels_prompt
 build_rels_only_prompt = rq.build_rels_only_prompt
 build_grid_unified_prompt = rq.build_grid_unified_prompt
 _canon_rel = rq._canon_rel
@@ -87,7 +86,6 @@ def process_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict[str, An
         }
 
     text_only_mode = run_mode("text_only", build_text_only_prompt(story, question))
-    text_rels_mode = run_mode("text_rels", build_text_rels_prompt(story, rels_pred, question))
     rels_only_mode = run_mode("rels_only", build_rels_only_prompt(rels_pred, question))
     grid_unified_mode = run_mode(
         "grid_unified", build_grid_unified_prompt(pruned_grid_norm or pruned_grid_gen, question)
@@ -114,7 +112,6 @@ def process_sample(sample: Dict[str, Any], timeout_s: int = 890) -> Dict[str, An
         "full_grid_generated": full_grid_gen,
         "modes": {
             "text_only": text_only_mode,
-            "text_rels": text_rels_mode,
             "rels_only": rels_only_mode,
             "grid_unified": grid_unified_mode,
         },
@@ -200,7 +197,7 @@ def run(input_jsonl, output_jsonl, limit=None, max_workers=12, timeout_s=890):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("usage: python3 run_phase1_5k.py <input.jsonl> [output.jsonl] [limit] [workers]")
+        print("usage: python3 run_phase1.py <input.jsonl> [output.jsonl] [limit] [workers]")
         sys.exit(1)
     inp = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(

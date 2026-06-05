@@ -34,7 +34,7 @@ CONFIGS = {
         "val":  "/home/ubuntu/switch/llama3170b_vllm_run/validation_results.jsonl",
         "test": "/home/ubuntu/switch/llama3170b_vllm_run/test_results.jsonl",
         # grid/text/rels route cost (by_section), keyed by (dataset_id,k_hop)
-        "route_cost": "/home/ubuntu/stepgame/overnight_smoke/llama70b_5k_v1fix_phase1.jsonl",
+        "route_cost": "phase1.jsonl",
         # optional coords/rels accuracy (v3 modes run) + id map -- OFF by default
         "modes_file": None,
         "id_map": None,
