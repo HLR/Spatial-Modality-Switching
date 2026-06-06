@@ -9,7 +9,7 @@ flow that was lost:
        - Detect repeated "another X" mentions and pre-number them per noun phrase
          (_entity_instance_max)
 
-  2) For each sentence, call the extractor LLM (Qwen via Ollama, by default)
+  2) For each sentence, call the extractor LLM (Qwen via vLLM, by default)
      with the LAST 2 previous lines as CONTEXT, using the strict spatial-
      relation extractor prompt. Parse JSON → list of {head, relation, tail}.
 
@@ -37,7 +37,7 @@ flow that was lost:
        _story_lines_numbered, _entity_instance_max
 
 Usage:
-  # Local Ollama (primary backend auto-detected from the model name):
+  # Local vLLM (primary backend auto-detected from the model name):
   python extract_relations_pipeline.py \
       --input  ./cor2ef_llm_only_test_with_grids_line_relationsgpt5.1.json \
       --output ./cor2ef_..._qwen3_8b.json \
@@ -56,7 +56,7 @@ Models tried (set with --model):
   qwen3:8b   qwen3:14b   qwen3:32b   llama3.1:8b   llama3.1:70b
   gpt-5.1    gpt-5-mini   gpt-4o     o3 / o4-mini  (any OpenAI model id)
 
-Force the backend explicitly with --backend ollama | openai | auto.
+Force the backend explicitly with --backend vllm | openai | auto.
 """
 
 from __future__ import annotations
@@ -74,12 +74,12 @@ from typing import Any, Dict, List, Optional, Tuple
 # 0) Model callers
 # ============================================================
 #
-# A "backend" is one of: 'ollama' (local Qwen/Llama via Ollama server) or
+# A "backend" is one of: 'vllm' (local Qwen/Llama via vLLM server) or
 # 'openai' (gpt-5.1, gpt-5-mini, gpt-4o, ...).
 #
 # `call_model(prompt, model, backend)` dispatches automatically. When backend
 # is None, it's auto-detected from the model name: anything starting with
-# 'gpt-' / 'o1' / 'o3' / 'o4' → openai; else → ollama.
+# 'gpt-' / 'o1' / 'o3' / 'o4' → openai; else → vllm.
 
 _OPENAI_PREFIXES = ("gpt-", "o1", "o3", "o4")
 
@@ -99,7 +99,7 @@ def _detect_backend(model: str) -> str:
         return "vllm"
     if any(m.startswith(p) for p in _OPENAI_PREFIXES):
         return "openai"
-    return "ollama"
+    return "vllm"
 
 
 _vllm_client = None
@@ -184,30 +184,6 @@ def call_vllm(prompt: str, model: Optional[str] = None, temperature: float = 0.7
         return _ret(json.dumps({"error": f"vllm_call_failed: {e}"}), {})
 
 
-def call_ollama(prompt: str, model: str = "qwen3:8b", temperature: float = 0.0) -> str:
-    """Send a single-turn prompt to a local Ollama model."""
-    try:
-        from langchain_community.llms import Ollama as OllamaLLM
-    except ImportError:
-        try:
-            import ollama  # type: ignore
-            r = ollama.generate(model=model, prompt=prompt,
-                                options={"temperature": temperature})
-            return r.get("response", "") or ""
-        except Exception as e:
-            return json.dumps({"error": f"no ollama client available: {e}"})
-    llm = OllamaLLM(model=model, temperature=temperature)
-    try:
-        out = llm.invoke(prompt)
-    except Exception as e:
-        return json.dumps({"error": f"ollama_invoke_failed: {e}"})
-    return out if isinstance(out, str) else str(out)
-
-
-# cached OpenAI client (one per process)
-_openai_client = None
-
-
 def _load_key_from_local_script() -> str:
     """
     Quietly read OPENAI_API_KEY from spartqa_exp_script.py (where the user
@@ -280,9 +256,7 @@ def call_model(prompt: str, model: str, backend: Optional[str] = None,
     be = (backend or _detect_backend(model)).lower()
     if be == "openai":
         return call_openai(prompt, model=model)
-    if be == "vllm":
-        return call_vllm(prompt, model=model, temperature=temperature)
-    return call_ollama(prompt, model=model, temperature=temperature)
+    return call_vllm(prompt, model=model, temperature=temperature)
 
 
 # Back-compat alias used in older entry points
@@ -1227,11 +1201,11 @@ def main():
                     help="Model name used for BOTH extraction and coref-fix. "
                          "Examples: qwen3:8b / qwen3:14b / qwen3:32b / "
                          "llama3.1:70b / gpt-5.1 / gpt-5-mini / gpt-4o.")
-    ap.add_argument("--backend", choices=["ollama", "openai", "vllm", "auto"],
+    ap.add_argument("--backend", choices=["vllm", "openai", "auto"],
                     default="auto",
                     help="Which backend to use for --model. 'auto' picks "
                          "openai for gpt-/o1/o3/o4, vllm for 'vllm:*' or the "
-                         "configured VLLM_MODEL, else ollama.")
+                         "configured VLLM_MODEL, else vllm.")
     ap.add_argument("--vllm-base-url", default=VLLM_BASE_URL,
                     help="OpenAI-compatible base URL for the vLLM server.")
     ap.add_argument("--vllm-model", default=VLLM_MODEL,
