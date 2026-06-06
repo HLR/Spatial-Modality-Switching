@@ -1,9 +1,47 @@
-# Core dependencies for the spatial-reasoning switching + grid experiments.
+# =============================================================================
+# Environment setup — follow this to resolve the environment completely.
 # Tested with Python 3.10+.
-openai>=1.30.0        # vLLM (OpenAI-compatible) + OpenAI GPT clients
-numpy>=1.24
-matplotlib>=3.7       # analysis / correlation plots only
+#
+#   python -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# There are TWO halves to a runnable setup:
+#   (1) the Python client deps below (this file), and
+#   (2) a *vLLM server* hosting the local reasoning model (see "vLLM" section).
+# The client code never imports vllm/torch directly — it talks to the vLLM
+# server over its OpenAI-compatible HTTP API via the `openai` package.
+#
+# Environment variables (export before running anything):
+#   VLLM_BASE_URL   OpenAI-compatible vLLM endpoint   (default http://localhost:8016/v1)
+#   VLLM_MODEL      served model id                   (e.g. Qwen/Qwen3-32B-FP8)
+#   OPENAI_API_KEY  only for the GPT-5-mini / GPT-5.1 helper calls
+#                   (NOT needed in self-signal mode: SWITCH_GPT_AS_LLAMA=1, or
+#                    ReSQ self-grid: RESQ_GRID_BACKEND=vllm)
+#   VLLM_ENABLE_THINKING=0   set for non-thinking models (Llama-3.1)
+# =============================================================================
 
-# Optional: only needed for the Prolog-based coordinate solver
-# (stepgame/grid_experiments/build_prolog_coords.py). Requires SWI-Prolog.
+# ---- core client dependencies (required) ----
+openai>=1.30.0          # client for both the vLLM server and the OpenAI API
+numpy>=1.24
+matplotlib>=3.7         # analysis / correlation plots only
+
+# ---- vLLM (required to SERVE the local reasoning model) ----
+# Heavy, GPU-specific (pulls its own torch build) — install separately and
+# match it to your CUDA. Pin to the version you serve with.
+#   pip install vllm>=0.6.0
+# Then start the server, e.g.:
+#   vllm serve Qwen/Qwen3-32B-FP8 --host 0.0.0.0 --port 8016 \
+#       --gpu-memory-utilization 0.9 --max-model-len 16000 --reasoning-parser qwen3
+#   # Llama-3.1 (no thinking): drop --reasoning-parser and set VLLM_ENABLE_THINKING=0
+vllm>=0.6.0
+
+# ---- optional: Ollama backend for the SpaRTUN relation extractor ----
+# Only needed if you run extract_relations_pipeline.py against a local Ollama
+# server instead of vLLM. Safe to omit otherwise.
+langchain-community>=0.2.0
+ollama>=0.3.0
+
+# ---- optional: Prolog-based coordinate solver ----
+# Only for stepgame/grid_experiments/build_prolog_coords.py. Requires a system
+# SWI-Prolog install (`apt-get install swi-prolog`).
 # pyswip>=0.2.10

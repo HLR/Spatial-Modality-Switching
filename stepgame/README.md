@@ -15,7 +15,7 @@ stepgame/
 │   └── analysis/         analysis files
 ├── grid_experiments/     grid runners
 │   ├── run_phase1.py   relation extraction
-│   ├── run_fullgrid_unified_only.py / run_coords_modes.py / run_totcot.py
+│   └── run_coords_modes.py / prepare_phase2_input.py
 └── shared/               grid_pipeline.py
 ```
 
