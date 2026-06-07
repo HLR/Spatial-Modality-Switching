@@ -1,25 +1,7 @@
 #!/usr/bin/env python3
 """
-End-to-end analysis for the spatial-reasoning switching experiments.
-
-Uses ONLY already-computed results (no new model calls, no re-splitting).
-Existing split is reused as-is: validation_results.jsonl (25/hop = 250),
-test_results.jsonl (100/hop = 1000).
-
-Signal-cost model = HARD short-circuit (minimal-proof cascade):
-  switch = (complexity >= tau_c) OR (trust < tau_t)        [trust = 0.6*Q1 + 0.4*Q2]
-  - if complexity>=tau_c provable -> switch, skip trust-only calls (Q1S,Q1C,Q2)
-  - if trust<tau_t provable from Q1 alone (0.6*Q1+0.4 < tau_t) -> switch, skip complexity (HL) and Q2
-  - both intermediate -> compute everything
-Dependencies (shared calls counted once):
-  Q1   needs Q1A + Q1S + Q1C
-  Q2   needs GPT_unified(UNI) + Q2x4
-  cmpx needs Q1A(support) + UNI(diagonal) + GPT_hard_language(HL)
-
-Grid path = RE-EXTRACTION (no reuse): relation_extraction + grid_unified.
-Text path = baseline_symbolic_text_only (the route whose correctness = text_correct).
-
-Outputs: CSV + LaTeX for every table, motivation plot (PNG+PDF), JSON summary.
+End-to-end switching analysis from existing result files: per-record token/time cost,
+policy_metrics, threshold selection, and the accuracy/cost tables.
 """
 import os, sys, json, csv, math, warnings
 from collections import defaultdict

@@ -1,21 +1,6 @@
 """
-Run two coordinate-based reasoning modes on a samples file that has been
-enriched with `prolog_layout` (via build_prolog_coords.py):
-
-  coords_full   — model is told every agent's (x, y) coordinates and the
-                  question; it picks the direction
-  coords_pruned — model is told ONLY the two query agents' (x, y) coordinates
-                  and the question
-
-Backend: vLLM only (Qwen/Qwen3-32B-FP8 via grid_pipeline.lm2). No fallback to
-story, no triples, no grid — just raw coordinates.
-
-Coordinate convention (matches SWI-Prolog StepGame.pl):
-  smaller x = LEFT;   larger x = RIGHT
-  smaller y = ABOVE;  larger y = BELOW
-
-Usage:
-    python3 run_coords_modes.py <input_with_coords.jsonl> [output.jsonl] [limit] [workers]
+StepGame coordinate-prompt QA: build a coordinates prompt from the extracted relations and
+answer the question; process_sample/run drive a dataset.
 """
 
 import os

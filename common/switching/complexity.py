@@ -1,9 +1,6 @@
-"""Complexity ``C``: the saturating function and the weighted aggregation.
-
-Dataset packages measure the seven raw components (each already squashed to
-[0, 1]) and hand them here; this module applies the Table-5 weights and clips.
-Keeping the aggregation in one place guarantees StepGame and SpaRTUN combine
-their components identically — only the weights (from ``config``) differ.
+"""
+Complexity C: clip01, sat(x,c)=x/(x+c), and weighted_complexity (combine the per-component
+scores with a dataset's Table-5 weights).
 """
 
 from __future__ import annotations

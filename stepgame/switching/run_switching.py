@@ -1,31 +1,8 @@
 #!/usr/bin/env python3
-"""StepGame adaptive-switching runner — one entry point for every model.
-
-Replaces the five ``run_switchstep_<model>.py`` drivers. Pick a model with
-``--model`` and a split with ``--split``:
-
-    # 1) validation: run the full pipeline, grid-search + select thresholds,
-    #    and SAVE them (thresholds.json) so the test split can use them.
-    python -m stepgame.switching.run_switching --model qwen8b --split val \
-        --data reports.jsonl --out-dir runs/qwen8b
-
-    # 2) test: REQUIRES validation-selected thresholds (or explicit --tau-*).
-    #    Runs with the short-circuit cascade for efficiency and reports accuracy.
-    python -m stepgame.switching.run_switching --model qwen8b --split test \
-        --data reports.jsonl --out-dir runs/qwen8b
-
-    # both, in order:
-    python -m stepgame.switching.run_switching --model qwen8b --split all ...
-
-    # quick smoke test (5 validation records):
-    python -m stepgame.switching.run_switching --model qwen8b --split smoke ...
-
-Protocol enforced by this script:
-  * thresholds are tuned ONLY on the validation split;
-  * the test split refuses to run unless those thresholds exist (or are passed
-    explicitly), so test accuracy is never reported on un-tuned thresholds;
-  * validation runs with the short-circuit OFF (every signal computed, so the
-    grid-search is valid); the test run turns the short-circuit ON.
+"""
+StepGame switching CLI (one runner for all models). Validation tunes thresholds and the
+test split is gated on them. run_batch runs the instances; summarize_decided and
+token_time_summary report accuracy and cost.
 """
 
 from __future__ import annotations

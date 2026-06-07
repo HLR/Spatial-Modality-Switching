@@ -1,7 +1,6 @@
-"""StepGame switching prompts (verbatim from the original drivers).
-
-These strings define the exact model behaviour the paper reports; they are kept
-unchanged so results reproduce.
+"""
+StepGame switching prompts: Q1 support/answer prompts, Q2 paraphrase, the symbolic
+text-only QA prompt, unified relations+variants, and hard-language scoring.
 """
 
 from __future__ import annotations

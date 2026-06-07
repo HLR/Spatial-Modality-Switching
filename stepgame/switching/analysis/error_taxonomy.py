@@ -1,23 +1,6 @@
 """
-StepGame Error Taxonomy Analysis
-=================================
-Two SEPARATE GPT-5.1 calls per text-only failure:
-
-  CALL 1 — INPUT analysis  (GPT sees story + question ONLY, no model output):
-    1. composite_spatial   – story has many composite/diagonal relations that could cause issues
-    2. k_hop               – from dataset annotation, NO GPT call (just read meta)
-    3. transitivity        – story requires transitive reasoning (A left of B -> B right of A)
-
-  CALL 2 — OUTPUT analysis (GPT sees story + question + model reasoning):
-    1. composite_failure   – model couldn't handle 2 directions at once, dropped one
-    2. hallucination       – model invented a relation not in the story
-    3. linguistic_difficulty – model failed to understand language (clock dirs, etc.)
-    4. transitivity_failure – model failed at inverse reasoning (A left B -> B right A)
-
-  NOTE: other_reasoning_error was removed — all 20 cases were multi-hop reasoning errors,
-  subsumed by the existing categories.
-
-Run in a Jupyter cell — edit the config lines below and execute.
+GPT-based error taxonomy: classifies why text-only failures happen (composite/diagonal
+relations, hallucination, transitivity, hard language).
 """
 
 import json, os, time, re

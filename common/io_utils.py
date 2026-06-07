@@ -1,7 +1,6 @@
-"""Tiny IO helpers shared across drivers and analysis scripts.
-
-These used to be copy-pasted (``read_jsonl`` / ``iter_concat_json`` appeared in
-at least four files); they now live here.
+"""
+JSON/JSONL IO helpers: read_jsonl, iter_concat_json (concatenated/pretty JSON),
+write_jsonl, append_jsonl, dump_json.
 """
 
 from __future__ import annotations

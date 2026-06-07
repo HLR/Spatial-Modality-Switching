@@ -1,17 +1,6 @@
-"""Unified pruned-grid QA runner for SpaRTUN — model-agnostic.
-
-Reads relations.json (predicted_relations_coref_fixed), builds the pruned FG
-grid per question via gridfix.pruned_grid_fg, and calls the vLLM model.
-
-Replaces the per-model run_pruned_grid_fg_<model>.py files.
-
-Example:
-  python run_pruned_grid.py \
-    --model Qwen/Qwen3-32B-FP8 \
-    --input  relations.json \
-    --output /home/ubuntu/spartun/gridfix/qwen32b_pruned_grid_fg.jsonl \
-    --base-url http://localhost:8016/v1 \
-    --temperature 0.0 --max-tokens 6000 --thinking --workers 12
+"""
+Pruned fine-grained grid QA: build a question-aware pruned grid (gridfix.pruned_grid_fg)
+and answer on the vLLM model.
 """
 from __future__ import annotations
 import argparse, json, os, sys, time

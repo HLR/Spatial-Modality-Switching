@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""GPT-5.1 (reasoning=none) on the 50% qwen32b-coref subset — 5 pipelines:
-   cos, pruned_grid, full_grid, text_only, triples_only.
-
-EVERYTHING (incl. the pruned-grid entity selector) is GPT-5.1; nothing uses Qwen.
-Captures REAL token usage from the API and reports cost. Money-careful: use
---limit to sample first, then scale to the full 565 questions.
-
-Key/secret: pass the key via env OPENAI_API_KEY (never hardcoded here).
+"""
+Run the QA pipelines (text / triples / full grid / pruned grid / CoS) entirely on GPT.
 """
 import os, sys, json, time, argparse, statistics, re, threading
 from concurrent.futures import ThreadPoolExecutor

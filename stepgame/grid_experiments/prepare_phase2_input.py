@@ -1,13 +1,5 @@
 """
-Convert Phase 1 output (`phase1.jsonl`) into a flat input file
-usable by ToT-CoT, full-grid, and coords runners.
-
-Each output record has the top-level fields all Phase-2 scripts expect:
-    id, dataset_id, index, k_hop, source, question, label,
-    story, story_sentences, predicted_relations, full_grid, pruned_grid
-
-Usage:
-    python3 prepare_phase2_input.py <phase1_output.jsonl> [out.jsonl]
+Flatten phase-1 output into a phase-2 input file (parse_objects, main).
 """
 
 import json

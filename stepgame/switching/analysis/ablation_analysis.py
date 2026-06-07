@@ -1,20 +1,7 @@
 #!/usr/bin/env python3
 """
-Ablation analysis for the trust+complexity switching policy.
-
-Produces three sections to support the paper's "we need both signals" claim:
-
-  1) Correlation of every pipeline sub-element with the outcomes we care about
-     (text_correct, grid_correct, should-switch = grid-only-right). Shows
-     which signals actually carry information.
-
-  2) Ablation: best policy using TRUST-ONLY threshold vs COMPLEXITY-ONLY
-     threshold vs BOTH (joint AND-rule), plus the data-leak-free val-pick
-     of each. Demonstrates that combining the two signals beats either alone.
-
-  3) Cost ablation: token cost attributable to the trust signal vs the
-     complexity signal vs the shared cost. Shows what you'd save by dropping
-     either signal and what you'd lose in accuracy.
+Switching ablation: correlate each signal with outcomes, compare trust-only vs
+complexity-only vs both policies, and break down per-signal cost. Reads existing results.
 """
 
 from __future__ import annotations

@@ -1,10 +1,6 @@
 """
-Motivation plots (test set, val-best thresholds).
-
-Reads the new test_results.jsonl (one JSON per line) produced by
-run_switchstep_qwen32b.py. Grid baseline = grid_unified (84% pipeline).
-
-Threshold:  tau_t = 0.95,  tau_c = 0.65  (val-best on extended 0.01 grid).
+Motivation plots on the test set comparing text-only, grid-only and adaptive accuracy
+across trust/complexity bins; make_figure renders them.
 """
 
 import json

@@ -1,15 +1,7 @@
-"""StepGame per-instance switching pipeline.
-
-Computes the three signals — faithfulness ``F``, complexity ``C``, plausibility
-``P`` — and routes the instance, using the short-circuit cascade so the test run
-skips the LLM calls for signals it does not need.
-
-The arithmetic (support matching, ablation, F/P scoring, complexity components)
-is identical to the original ``run_switchstep_*.py`` drivers; the only structural
-change is that signals are now produced in the cascade order F -> C -> P and the
-later ones are skipped when the route is already fixed (paper §Short-Circuit).
-Validation runs with ``short_circuit=False`` so every signal is always computed
-and the threshold grid-search is valid.
+"""
+StepGame per-instance pipeline. StepGamePipeline computes faithfulness, complexity and
+plausibility with the short-circuit cascade and routes text vs grid. Helpers: support
+matching/ablation, record-field extraction, compute_complexity_stepgame.
 """
 
 from __future__ import annotations

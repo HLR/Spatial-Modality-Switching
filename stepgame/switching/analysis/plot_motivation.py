@@ -1,18 +1,6 @@
 """
-Motivation plot for the switching paper.
-
-Uses the Qwen3-32B StepGame trust-eval run (same file the notebook loads as
-SWITCH_FILE):
-    metric/t1rust_eval_finalqwen3_32b_v2.json
-
-For each binned slice of trustworthiness / complexity, we report three numbers:
-  - text-only accuracy       (lm_correct.baseline_symbolic_text_only)
-  - grid-only accuracy       (grid_correct)
-  - adaptive-switch accuracy (text if rule says don't switch, else grid)
-
-Switching rule (matches the notebook):
-    switch UNLESS (complexity < tau_c) AND (trust >= tau_t)
-    tau_t = 0.85, tau_c = 0.5
+Motivation plot: accuracy vs binned trust/complexity for text-only, grid-only, and
+adaptive switching.
 """
 
 import json

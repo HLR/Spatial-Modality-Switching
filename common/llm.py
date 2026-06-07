@@ -1,21 +1,8 @@
-"""Unified LLM clients used by every experiment.
-
-Two backends, one tiny interface each returning ``(text, token_info)`` where
-``token_info`` is a dict with ``prompt_tokens`` / ``completion_tokens`` /
-``reasoning_tokens`` / ``total_tokens`` / ``elapsed_s`` / ``ok``:
-
-  - :class:`VLLMClient`            an OpenAI-compatible vLLM server (the local
-                                   reasoning model: Qwen3 / Llama-3.1, ...).
-  - :class:`OpenAIResponsesClient` OpenAI ``responses`` API (GPT-5-mini), used
-                                   for paraphrase / flip / hard-language / coref
-                                   feature generation inside the switching core.
-  - :class:`GPTChatModel`        OpenAI ``chat.completions`` (GPT-5.1) with a
-                                   shared USD cost ledger, used as a drop-in
-                                   reasoning model for the grid experiments.
-
-The call bodies are byte-for-byte equivalent to the originals that lived inside
-each driver; only the *location* changed.  No API key is ever hard-coded: the
-key is read from ``OPENAI_API_KEY`` and a single warning is printed if missing.
+"""
+LLM clients. VLLMClient calls a local vLLM server (OpenAI-compatible);
+OpenAIResponsesClient is the GPT-5-mini helper; GPTChatModel is GPT-5.1 with a
+USD cost ledger. VLLMConfig holds endpoint/model/token settings; get_openai_client
+reads OPENAI_API_KEY.
 """
 
 from __future__ import annotations

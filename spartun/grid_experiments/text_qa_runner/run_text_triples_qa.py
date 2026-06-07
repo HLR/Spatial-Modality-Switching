@@ -1,35 +1,6 @@
 """
-Unified Qwen 3 32B reasoning runner. Three pipelines, all on the same data,
-with independent ON/OFF toggles so you can compare apples-to-apples:
-
-   --run-text-only        text-only baseline       (prompts from textonly.ipynb)
-   --run-grid             3-prompt grid pipeline    (prompts_lib_quat + grid)
-
-Plus the iteration controls you asked for:
-
-   --skip N               skip the first N records
-   --limit N              process only N records after the skip
-
-Each pipeline writes its own per-question entry to the output JSONL so you can
-score them independently afterwards.
-
-Settings (matches your spartqa_exp notebook):
-
-   OLLAMA_MODEL_NAME = "qwen3:32b"
-   OLLAMA_TEMPERATURE = 0.7
-   OLLAMA_NUM_PREDICT = 5000
-
-Override via CLI:
-   --model qwen3:32b   --temperature 0.7   --num-predict 5000
-
-Example:
-
-   python3 -m gridfix.grid_pipeline \
-       --input gridfix/grid_repaired.jsonl \
-       --grid-field full_grid_used__repaired \
-       --out gridfix/qwen32b_compare.jsonl \
-       --skip 0 --limit 10 \
-       --run-text-only --run-triples-only --run-grid
+SpaRTUN text/triples QA: answer questions from the story and/or extracted triples in
+selectable modes (text-only, triples-only, grid).
 """
 
 from __future__ import annotations

@@ -1,21 +1,6 @@
 """
-Phase 1 runner: end-to-end LM (model via VLLM_MODEL env var) on
-the input file.
-
-Per sample:
-  - Relation extraction (LM, two-stage per sentence)
-  - Build pruned_grid + full_grid from extracted relations (no LM)
-  - Run 3 reasoning modes via vLLM:
-      text_only, rels_only, grid_unified (pruned grid)
-
-Skips the 3-step grid solver entirely (per user — too expensive).
-
-Per-call tokens + elapsed_s are tracked everywhere by the VLLMChatModel
-thread-local log. Output preserves all of that.
-
-Usage:
-    VLLM_MODEL=Qwen/Qwen3-14B-FP8 python3 run_phase1.py \\
-        <input.jsonl> [output.jsonl] [limit] [workers=12]
+StepGame grid pipeline: per sample, extract relations line-by-line, build the grids, and
+run the text_only / rels_only / grid_unified modes; run() drives the dataset.
 """
 
 import os

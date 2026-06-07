@@ -1,15 +1,6 @@
 """
-GPT-5.1 drop-in replacement for grid_pipeline.VLLMChatModel.
-
-Same interface (invoke / reset_log / log_size / log_slice / summarize /
-push_thinking_budget / pop_thinking_budget) so it can be assigned to
-grid_pipeline.lm2 and every existing mode runner uses GPT-5.1 instead of vLLM.
-
-Calls OpenAI gpt-5.1 via chat.completions with:
-  - max_completion_tokens (NOT max_tokens; gpt-5.1 rejects max_tokens)
-  - reasoning_effort (env GPT51_EFFORT, default "low"); auto-dropped if rejected
-  - retries with backoff; never raises (returns "" on persistent failure)
-Per-call token usage is logged thread-locally in the same shape vLLM used.
+GPTChatModel: a GPT-5.1 drop-in for the grid pipeline's lm2, with a shared USD cost
+ledger and spend cap.
 """
 import os, re, time, threading
 from openai import OpenAI

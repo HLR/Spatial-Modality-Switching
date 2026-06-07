@@ -1,19 +1,5 @@
 """
-Take predicted_relations from each sample and solve them with SWI-Prolog
-(StepGame.pl) to assign 2D coordinates to every agent.
-
-Output: each input record gets a 'prolog_layout' field — a dict
-    {agent_name: [x, y]}.
-
-The Prolog coord convention here:
-    - smaller x = left, larger x = right
-    - smaller y = above, larger y = below   (opposite of place_relations())
-
-That's fine for prompting the model — we just need a consistent coordinate
-system. The 9-shot examples in the coords prompt will use the same convention.
-
-Usage:
-    python3 build_prolog_coords.py <input.jsonl> [output.jsonl]
+Place entities on a grid by solving the relation constraints with SWI-Prolog (solve_layout).
 """
 
 import os

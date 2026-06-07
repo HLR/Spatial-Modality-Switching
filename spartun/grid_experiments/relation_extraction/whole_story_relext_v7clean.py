@@ -1,20 +1,6 @@
 #!/usr/bin/env python3
 """
-Whole-story relation extractor v5 — refines v4 (best: 0.810/0.686).
-
-v4 error analysis (Llama 70B, 173): remaining loss = 194 naming-only (coref-pass
-territory), 133 truly-missing (RECALL, mostly containment of multi-content
-boxes + per-instance directionals), and some FPs from generic placeholder names
-("thing", "object").
-
-v5 keeps everything in v4 and adds RECALL + anti-placeholder pressure:
-  - explicit COVERAGE re-scan: every object in a container gets its own
-    containment triple (N objects in one box -> N triples); every stated
-    direction/touch/proximity captured; per-instance when multiple numbered
-    instances are involved.
-  - NEVER use a bare placeholder ("thing/object/shape") as head/tail — always
-    the full size+colour+type name.
-Still pure prompting (no regex / no objects_info / no coref pass here).
+Single-call whole-story relation extraction variant (run_one, main).
 """
 from __future__ import annotations
 import argparse, json, sys, time

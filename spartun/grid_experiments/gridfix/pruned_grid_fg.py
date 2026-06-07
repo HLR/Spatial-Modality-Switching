@@ -1,18 +1,6 @@
-"""Pruned grid in FG (Row(r) Col(c)) format.
-
-Workflow:
-  1. Get full grid TEXT in Row(r)/Col(c) format
-       - For 100 records present in grid_repaired.jsonl: use stored full_grid_used
-       - For 73 new records: build via gridfix.template_fixed.build_grid_from_relations
-  2. Ask LLM selector which entities the question needs
-  3. Expand selection (container chain + 1-hop neighbors, iterative;
-     type-broadcast for quantifier questions)
-  4. Apply deterministic line-removal pruning (prune_grid_from_full_grid)
-     to keep only lines for selected entities + container headers/closings
-  5. Return pruned grid TEXT in Row(r)/Col(c) format
-
-Use with gridfix.prompts_direct.build_direct_yn/fr — those prompts
-describe the Row(r)/Col(c) grammar that this grid uses.
+"""
+Fine-grained grid construction: get_fg_grid, build_pruned_fg_grid_for_question,
+prune_grid_from_full_grid.
 """
 from __future__ import annotations
 import json, sys

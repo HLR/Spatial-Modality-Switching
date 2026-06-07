@@ -1,13 +1,6 @@
-"""Per-model configuration for the StepGame switching runner.
-
-The five original ``run_switchstep_<model>.py`` drivers differed only in these
-fields (model name, vLLM endpoint, token caps, output dir, default thresholds).
-They now collapse into one table; pick a row with ``--model``.
-
-vLLM endpoint / model id / temperature / token caps can all be overridden with
-the same environment variables the original drivers honoured
-(``VLLM_BASE_URL``, ``VLLM_MODEL``, ``VLLM_TEMPERATURE``,
-``VLLM_MAX_TOKENS_THINK``, ``VLLM_MAX_TOKENS_NOTHINK``).
+"""
+Per-model config table: ModelConfig + the MODELS registry (vLLM id, token caps, thinking
+support, default thresholds); get_model looks one up.
 """
 
 from __future__ import annotations

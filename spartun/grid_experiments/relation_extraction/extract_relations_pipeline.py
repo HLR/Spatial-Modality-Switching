@@ -1,62 +1,7 @@
 """
-Rebuilt end-to-end relation-extraction pipeline for SpartUN-style stories.
-
-Reconstructs (from the precomputed relations.json outputs) the full multi-stage
-flow that was lost:
-
-  1) Pre-process the story:
-       - Split into sentences (_story_lines_numbered)
-       - Detect repeated "another X" mentions and pre-number them per noun phrase
-         (_entity_instance_max)
-
-  2) For each sentence, call the extractor LLM (Qwen via vLLM, by default)
-     with the LAST 2 previous lines as CONTEXT, using the strict spatial-
-     relation extractor prompt. Parse JSON → list of {head, relation, tail}.
-
-  3) Optional "second-opinion" pass via GPT-5-mini: if the main model returned
-     an empty parsed list but the line plausibly contains a relation (it isn't
-     a pure introduction), re-run the same prompt through GPT and keep its
-     output instead.
-
-  4) Per-relation coref-fix pass: for every relation whose head/tail looks
-     under-specified (placeholders like "this box", color-generic mentions,
-     skipped or out-of-inventory numbering, "another"-style mentions),
-     run the coref-fix LLM with the previous lines + the current sentence
-     + the extracted relation and replace the head/tail with the resolved form.
-     All originals + prompts + raw outputs are logged into
-     predicted_relations_coref_logs.
-
-  5) Write back the same schema as relations.json:
-       line_relations[i] = {line_index, story_line, prompt, model_output,
-                            parsed, (optional) model_output_gpt5_mini,
-                            (optional) parsed_gpt5_mini}
-       predicted_relations               = flattened parsed across lines
-       predicted_relations_coref_fixed   = relations after coref-fix, with
-                                           _coref_fixed/_coref_method/_coref_changed flags
-       predicted_relations_coref_logs    = per-relation log of the fix
-       _story_lines_numbered, _entity_instance_max
-
-Usage:
-  # Local vLLM (primary backend auto-detected from the model name):
-  python extract_relations_pipeline.py \
-      --input  ./cor2ef_llm_only_test_with_grids_line_relationsgpt5.1.json \
-      --output ./cor2ef_..._qwen3_8b.json \
-      --model qwen3:8b
-      # add --use-gpt-fallback to call gpt-5-mini on empty parses
-
-  # Full GPT-5.1 pipeline (extractor + coref-fix both run on gpt-5.1):
-  export OPENAI_API_KEY=sk-...
-  python extract_relations_pipeline.py \
-      --input  ./cor2ef_llm_only_test_with_grids_line_relationsgpt5.1.json \
-      --output ./cor2ef_..._gpt5.1.json \
-      --model gpt-5.1
-      # backend is auto-detected as 'openai' from the 'gpt-' prefix.
-
-Models tried (set with --model):
-  qwen3:8b   qwen3:14b   qwen3:32b   llama3.1:8b   llama3.1:70b
-  gpt-5.1    gpt-5-mini   gpt-4o     o3 / o4-mini  (any OpenAI model id)
-
-Force the backend explicitly with --backend vllm | openai | auto.
+SpaRTUN relation extraction: per-sentence triple extraction followed by a coreference-fix
+pass. call_model dispatches to vLLM or OpenAI; build_extractor_prompt / build_coref_prompt
+are the prompts.
 """
 
 from __future__ import annotations

@@ -1,11 +1,5 @@
 """
-Phase 2 — grid_unified_full ONLY.
-
-Reuses run_fullgrid_modes.run_grid_unified_full but skips the expensive
-3-step pipeline. Input format must already contain `full_grid` per record.
-
-Usage:
-    python3 run_fullgrid_unified_only.py <phase2_input.jsonl> [out.jsonl] [limit] [workers]
+Run only the unified full-grid reasoning mode over a dataset (process_sample, run).
 """
 
 import os

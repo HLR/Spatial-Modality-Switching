@@ -1,12 +1,6 @@
 """
-Question-aware pruned grid builder.
-
-Uses the SAME reasoning model (Qwen3-32B FP8 via vLLM) to:
-1. Identify which entities are needed for a question (entity selector)
-2. Answer the question over the resulting pruned grid
-
-GPT is NOT used anywhere in this module. External grid improvement
-(GPT-5.1 fixing extracted relations) is a separate step.
+Question-aware grid pruning: select the relevant entities, expand container chains, and
+build a pruned semantic grid; _call_vllm is the model call.
 """
 
 from __future__ import annotations

@@ -1,41 +1,7 @@
 #!/usr/bin/env python3
 """
-End-to-end analysis for the spatial-reasoning switching experiments.
-
-ANALYSIS ONLY — never runs models. Uses already-computed result files:
-  - dataset gold + (q_type, k_hop)
-  - text-only / pruned-grid / relation-only / pruned-coordinate predictions
-    (each with recorded tokens + time where logged)
-  - trust-eval records (q1_score, q2_score, complexity components, baseline
-    prediction, switch decision, and per-component tokens/timings)
-
-Produces (per setting): main cost/acc table, compact ablation, hyperparameter
-selection table, final test table, two correlation tables, the motivation plot,
-and a JSON summary. CSV + LaTeX for every table; PNG + PDF for the plot.
-
-Costs:
-  - tokens and time reported SEPARATELY (never tokens/time).
-  - tokens/time are AVERAGE per record; total time reported too.
-  - ONLY recorded counts/timings are used. Anything unrecorded -> N/A
-    (no len/4 estimation).
-  - Routed reasoning cost:
-      text  : text reasoning
-      grid  : extraction (N/A if unlogged) + construction (0) + grid reasoning
-      reln  : extraction (N/A if unlogged) + relation reasoning
-      coord : extraction (N/A) + coord construction (0) + coord reasoning
-
-Signals:
-  trust       T   = 0.6 * q1_score + 0.4 * q2_score   (stored full scores)
-  complexity  C   = Variant A = 0.30*SB + 0.30*CL + 0.20*HL + 0.20*CF
-  switch rule (full adaptive): switch to grid unless (T >= tau_t AND C < tau_c)
-  trust-only:       switch unless T >= tau_t
-  complexity-only:  switch unless C < tau_c   (i.e., switch iff C >= tau_c)
-
-Short-circuit (signal COST only; decisions unchanged):
-  full adaptive : Q2 skipped when C >= tau_c, OR when Q1 alone fixes T vs tau_t
-                  (0.6*Q1 + 0.4*1 < tau_t  OR  0.6*Q1 + 0.4*0 >= tau_t)
-  trust-only    : Q2 skipped when Q1 alone fixes T vs tau_t
-  complexity-only: only Q3 computed (no Q1/Q2)
+SpaRTUN switching analysis: load trust and prediction files, select thresholds on a
+validation split, and produce the accuracy / cost / correlation tables.
 """
 from __future__ import annotations
 import os, sys, json, csv, math, argparse, random, statistics, warnings

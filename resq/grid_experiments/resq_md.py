@@ -1,23 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-ReSQ pipeline — Qwen3-32B-FP8 via vLLM (OpenAI-compatible)
-
-Pipeline stages per context:
-  1) Relation extraction  -> triples [{head, relation, tail}]
-  2) Grid generation       -> 5x5 ASCII grid (+ optional repair pass)
-  3) Per question:
-       a) Entity selection / grid pruning (question-aware)
-       b) QA in 4 modes: text_only, relations_only,
-          grid_only_full, grid_only_pruned
-
-Key changes vs the OpenAI/GPT-5.1 version:
-  - Uses local vLLM at http://localhost:8016/v1, model Qwen/Qwen3-32B-FP8.
-  - Chat Completions API with Qwen3 "enable_thinking=True", strips <think>...</think>.
-  - Relations rendered as explicit triples JSON, e.g. {"head":"R","relation":"ntpp","tail":"O"}.
-  - Better grid generation prompt + grid_only QA prompt that always
-    keeps the triples available as a secondary source of truth.
-  - Pruning never returns an empty grid (cascading fallbacks).
-  - Concurrency: ThreadPoolExecutor(max_workers=12) across contexts.
+ReSQ end-to-end pipeline: per context, extract relations, build and prune a grid, then
+answer each question in four QA modes plus an ensemble. QA runs on vLLM; grid construction
+uses vLLM or GPT depending on GRID_BACKEND.
 """
 
 import os

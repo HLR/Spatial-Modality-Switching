@@ -1,8 +1,6 @@
 """
-Text-only and text-with-triples prompts — lifted verbatim from
-textonly.ipynb (build_*_text_only_prompt),
-plus the few-shot examples it uses, so the comparison is apples-to-apples
-with your existing text baseline.
+Text/triples QA prompt builders (yes-no and free-response) for story-only and
+triples-only inputs.
 """
 
 from __future__ import annotations

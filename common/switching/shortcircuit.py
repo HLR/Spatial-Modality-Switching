@@ -1,24 +1,6 @@
-"""Short-circuit cascade for the switching decision.
-
-The routing rule keeps natural-language reasoning iff ``T >= tau_t`` and
-``C < tau_c``; otherwise it switches to grid-based reasoning.  Computing every
-signal for every instance is wasteful, so we compute them in the order
-F -> C -> P and stop as soon as the route is fixed (paper §"Short-Circuit
-Computation for Switching"):
-
-  1. Compute F.  Since ``T = 0.6F + 0.4P`` and ``P in [0, 1]``, the best
-     possible trust is ``t_max = 0.6F + 0.4``.  If ``t_max < tau_t`` the
-     instance is already untrustworthy -> **switch, skip C and P**.
-  2. Otherwise compute C.  If ``C >= tau_c`` the instance is too complex ->
-     **switch, skip P**.
-  3. Otherwise compute P, form ``T = 0.6F + 0.4P``, and keep text iff
-     ``T >= tau_t`` (``C < tau_c`` already holds), else switch.
-
-A symmetric optimisation: once C is known and ``t_min = 0.6F >= tau_t``, the
-instance stays text regardless of P, so P can be skipped there too.
-
-The same three predicates drive both the live runner (to skip LLM calls) and
-the offline cost model in the analysis scripts, so reported cost matches the run.
+"""
+Short-circuit routing cascade. after_faithfulness then after_complexity decide as early
+as possible; final_route keeps text iff T>=tau_t and C<tau_c. Stage/Route hold a step's outcome.
 """
 
 from __future__ import annotations

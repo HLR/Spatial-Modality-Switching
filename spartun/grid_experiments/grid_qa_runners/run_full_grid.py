@@ -1,14 +1,6 @@
-"""Unified full-grid QA runner for SpaRTUN — model-agnostic.
-
-Reads relations.json, builds the FULL FG grid per question (no pruning), and
-calls the vLLM model. Replaces per-model run_full_grid_<model>.py files.
-
-Example:
-  python run_full_grid.py \
-    --model Qwen/Qwen3-32B-FP8 \
-    --input relations.json \
-    --output /home/ubuntu/spartun/gridfix/qwen32b_full_grid.jsonl \
-    --temperature 0.0 --max-tokens 6000 --thinking --workers 12
+"""
+Full-grid QA runner: build a grid from a record's relations and answer each question on
+the vLLM model.
 """
 from __future__ import annotations
 import argparse, json, os, sys, time

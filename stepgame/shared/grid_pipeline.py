@@ -6,17 +6,9 @@
 
 # -*- coding: utf-8 -*-
 """
-Merged pipeline (no external judge):
-1) Paragraph → (relations, full_grid, pruned_grid, normalized_pruned_grid)
-2) Run EXACT grid prompts (coords → coarse → straight/diagonal) on the generated pruned grid
-3) Print & return the reasoning/justifications from all 3 prompts
-   - Coordinates step: "reason"
-   - Coarse step: "justification"
-   - Specialized step (straight/diagonal): "justification"
-
-Requirements:
-- Python 3.8+
-- langchain-ollama (for Ollama Llama 3.1)
+Core StepGame grid module: VLLMChatModel (vLLM client + token log), line-by-line relation
+extraction (extract_relations_with_sources), grid placement/rendering, and the
+reasoning-mode prompt builders (text-only, relations-only, grid).
 """
 
 import re, json, time

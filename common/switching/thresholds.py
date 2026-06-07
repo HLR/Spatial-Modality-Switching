@@ -1,25 +1,7 @@
-"""Validation-set threshold selection, persistence, and the test-time gate.
-
-Two responsibilities:
-
-1. :func:`select_on_validation` — grid-search ``(tau_t, tau_c)`` on the
-   validation split and pick the operating point using the paper's four
-   criteria (in order):
-
-     1. Prefer candidates whose adaptive accuracy matches or exceeds the
-        grid-only validation accuracy; if none do, keep the top-accuracy ones.
-     2. Prefer thresholds where all three switch sources (trust-only,
-        complexity-only, both) each contribute >= 10% of switches; if none
-        satisfy this balance, skip the criterion rather than over-prune.
-     3. Among the survivors, prefer a lower switch rate (less grid usage).
-     4. Break ties by higher accuracy, then lower switch rate, then smaller
-        ``tau_t + tau_c``.
-
-2. :func:`require_thresholds` — the gate the test split calls.  The test set
-   **refuses to run** unless thresholds were either selected on validation
-   (persisted to ``thresholds.json``) or passed explicitly on the command line.
-   This enforces the paper's protocol: tune on validation, report on a disjoint
-   test split.
+"""
+Validation threshold selection. select_on_validation runs the 4-criteria grid search;
+save_thresholds/load_thresholds persist them; require_thresholds gates the test split so it
+refuses to run without validation-selected thresholds.
 """
 
 from __future__ import annotations

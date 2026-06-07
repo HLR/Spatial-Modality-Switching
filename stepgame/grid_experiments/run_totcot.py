@@ -1,21 +1,5 @@
 """
-Run ONLY the ToT-CoT pipeline (their 2-stage: cot_prompt → chain, then
-ToT_CoT.txt with the chain → final answer) on the 4000 evaluation samples.
-
-Designed to complement the existing per-sample reports that already have
-grid_3step / grid_unified / text_only / rels_only  — this just
-adds the ToT-CoT result so the four can be compared head-to-head.
-
-Per sample we record per-call tokens + elapsed_s, chain text, and the
-predicted label vs gold.
-
-Usage:
-    python3 run_totcot.py [input.jsonl=samples.jsonl] \\
-                               [output.jsonl=totcot_4000_reports.jsonl] \\
-                               [limit] [workers=12]
-
-Supports resume: if the output file already has reports, samples with the
-same `id` are skipped and the file is appended-to.
+Tree-of-Thought CoT reasoning runner over StepGame samples (process_sample, run).
 """
 
 import os

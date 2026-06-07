@@ -1,14 +1,5 @@
-"""Unified CoS (Chain-of-Symbol) runner for SpaRTUN — model-agnostic.
-
-5-shot CoS prompt; extracts 'So, the correct answer is:' and grades exact-set
-match. Replaces the per-model cos_vllm_<model>_runner.py files.
-
-Example:
-  python run_cos.py \
-    --model Qwen/Qwen3-14B \
-    --input relations.json \
-    --output /home/ubuntu/sota/cos_vllm_qwen3_14b_173.json \
-    --temperature 0.7 --max-tokens 5000 --thinking --workers 13
+"""
+Chain-of-Symbol QA runner: build a 5-shot CoS prompt from the relations and score answers.
 """
 from __future__ import annotations
 import argparse, json, os, re, time

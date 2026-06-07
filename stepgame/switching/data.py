@@ -1,11 +1,7 @@
-"""StepGame data loading + stratified validation/test split.
-
-Inputs are pre-gridded StepGame report files (one or more concatenated-JSON or
-jsonl files) plus optional raw sample files used only to recover the question
-text.  Paths come from CLI args or environment variables — never hard-coded:
-
-  STEPGAME_REPORTS   colon-separated report files (the switching pipeline input)
-  STEPGAME_SAMPLES   colon-separated raw sample files (for question lookup)
+"""
+StepGame data loading: load_pool (dedup report records + recover question text),
+sample_balanced (per-hop sampling), split_val_test (stratified validation/test split).
+Paths come from CLI args or environment variables.
 """
 
 from __future__ import annotations

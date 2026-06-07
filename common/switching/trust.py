@@ -1,8 +1,6 @@
-"""Trustworthiness ``T = 0.6*F + 0.4*P``.
-
-``F`` is the faithfulness score (does the answer actually depend on the support
-sentences) and ``P`` is the plausibility / paraphrase-stability score.  The two
-weights are fixed by the paper.
+"""
+Trustworthiness: trustworthiness(F,P)=0.6F+0.4P and trust_bounds (the reachable T range
+over P, used by the short-circuit).
 """
 
 from __future__ import annotations

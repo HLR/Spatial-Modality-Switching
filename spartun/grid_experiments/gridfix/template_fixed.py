@@ -1,20 +1,5 @@
 """
-Drop-in replacement for template.build_grid_from_relations that:
-
-  1) Encodes every relation from `relations` (containment, direction, tags).
-  2) Minimizes EXTRA layout-implied relations:
-        - objects without an explicit above/below relation share a row
-        - objects without an explicit left/right relation share a column
-        - top-level containers without an explicit above/below sit on the
-          SAME row band (different cols) so we don't leak fake above/below.
-          (If no left/right is provided either, we still place them in
-          different cols; this is the unavoidable minimum for a tabular grid.)
-  3) Non-directional relations (dc/ec/po/near/far/behind/front) become tags.
-
-The output is the same SPaRT-style textual grid the rest of the pipeline
-already consumes — so it's a true drop-in for `template.py`.
-
-Signature mirrors the original.
+Deterministic grid builder from relation triples: build_grid_from_relations.
 """
 
 from __future__ import annotations

@@ -1,3 +1,10 @@
+"""
+SpaRTUN switching pipeline + CLI. Per instance it computes trust (Q1 faithfulness, Q2
+plausibility) and complexity (Q3, Table-5 weights) with the short-circuit, then routes text
+vs grid using validation-gated thresholds. call_ollama_llama/call_gpt_5_1 are the model
+calls; run_spartun_dataset_one_pretty_json drives a dataset; the __main__ block tunes on
+validation and gates the test split.
+"""
 
 import os
 import sys

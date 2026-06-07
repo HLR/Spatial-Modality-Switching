@@ -1,13 +1,6 @@
-"""Adaptive-switching policy evaluation + summary formatting.
-
-``evaluate_policy`` applies a ``(tau_t, tau_c)`` policy to a set of per-record
-results (each carrying ``trust``, ``complexity``, ``text_correct`` and
-``grid_correct``) and returns accuracy plus routing diagnostics, including the
-switch-source decomposition (trust-only / complexity-only / both) the paper's
-threshold-selection rule depends on.
-
-The decision and accounting are identical to the original per-driver code; this
-is the single shared copy.
+"""
+Switching-policy evaluation. evaluate_policy applies (tau_t, tau_c) to per-record
+trust/complexity and returns accuracy plus switch diagnostics; summary_string formats it.
 """
 
 from __future__ import annotations

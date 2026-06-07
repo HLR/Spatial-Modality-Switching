@@ -1,34 +1,5 @@
 """
-Direct one-shot prompts: GRID + QUESTION → ANSWER in a single call.
-
-Rewritten after analyzing every grid failure on a 10-record Qwen 3 32B run.
-Each rule below has a worked example targeting one of the observed bugs:
-
-  Bug A — Subject/reference swap in "X regarding Y" questions.
-          Failure example: 3544-2 q4 (got ABOVE instead of BELOW)
-  Bug B — Direction of containment with nested boxes.
-          Failure example: 2173-1 q5 (got NTPP+BELOW instead of NTPPI)
-  Bug C — Containment overrides directional labels.
-          Failure example: 2173-1 q5 also added a spurious "below"
-  Bug D — Container header Row/Col is real; use it for cross-box LEFT/RIGHT
-          when COLUMNS differ.  Failure example: 3608-1 q3 (got No)
-  Bug E — Cross-box ABOVE/BELOW must come from explicit relations, NOT from
-          stacking. If the only inter-box tag is #behind / #dc / #far / #near,
-          do NOT invent above/below from row numbers.
-          Failure example: 4000-0 q1 (got Yes)
-  Bug F — Symmetric relations: if either side has #near(Y) / #far / #dc /
-          #ec / #po, the relation holds in BOTH directions.
-          Failure example: 3133-1 q3 (got No)
-  Bug G — Entity disambiguation: when the question says "the X in block Y",
-          consider only those entities INSIDE block Y.
-          Failure example: 3776-2 q5 (got ABOVE because it picked the wrong grey)
-  Bug H — Entity enumeration: list EVERY matching entity in EVERY container
-          (including nested). Don't stop at the first one.
-          Failure example: 4000-0 q0 (missed orange-in-EEE)
-
-The point of the long format is to teach the model exactly how a human reader
-would interpret each piece of the grid — with the actual failure patterns in
-mind.
+Direct grid-QA prompts built from a grid + question: build_direct_yn, build_direct_fr.
 """
 
 from __future__ import annotations

@@ -1,12 +1,6 @@
-"""Dataset and model configuration for the switching metric.
-
-Single source of truth for:
-  * the complexity weight vector ``C`` (paper Table 5), and
-  * the saturating-function half-saturation caps, and
-  * the per-model switching thresholds (tau_t, tau_c).
-
-Editing a weight here changes it everywhere — runners and analysis both import
-these objects, so the code can never silently drift from the paper.
+"""
+Configuration for the switching metric: ComplexityConfig (Table-5 weights + saturation
+caps), the per-dataset COMPLEXITY_CONFIGS, the tau grid, and per-model thresholds.
 """
 
 from __future__ import annotations

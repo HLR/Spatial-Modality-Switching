@@ -1,8 +1,6 @@
-"""StepGame relation vocabulary + JSON/answer parsing helpers.
-
-Shared by the StepGame switching runner and the grid experiments.  The relation
-set, inverse map, diagonal set, normalisation and JSON-object extraction were
-previously duplicated verbatim across every driver.
+"""
+StepGame relation vocabulary and parsing: normalize_relation, extract_json_object,
+split_sentences, find_entities, extract_answer, compute_correct, stability_maxfreq.
 """
 
 from __future__ import annotations
