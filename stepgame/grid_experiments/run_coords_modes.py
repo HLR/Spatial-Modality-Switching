@@ -1,6 +1,7 @@
 """
-StepGame coordinate-prompt QA: build a coordinates prompt from the extracted relations and
-answer the question; process_sample/run drive a dataset.
+Answers StepGame questions from a coordinate prompt. build_coords_prompt() renders the
+extracted relations as coordinates, process_sample() runs one sample, and run() drives the
+whole dataset.
 """
 
 import os

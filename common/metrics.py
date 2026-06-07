@@ -1,6 +1,8 @@
 """
-Switching-policy evaluation. evaluate_policy applies (tau_t, tau_c) to per-record
-trust/complexity and returns accuracy plus switch diagnostics; summary_string formats it.
+Evaluation of the adaptive-switching policy. evaluate_policy() applies a (tau_t, tau_c)
+threshold pair to each record's trust and complexity, decides text versus grid, and returns
+the resulting accuracy together with switch diagnostics. summary_string() formats that result
+for printing.
 """
 
 from __future__ import annotations

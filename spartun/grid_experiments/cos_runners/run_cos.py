@@ -1,5 +1,6 @@
 """
-Chain-of-Symbol QA runner: build a 5-shot CoS prompt from the relations and score answers.
+Chain-of-Symbol question answering. build_prompt() builds a five-shot CoS prompt from the
+relations and main() scores the model's answers over the dataset.
 """
 from __future__ import annotations
 import argparse, json, os, re, time

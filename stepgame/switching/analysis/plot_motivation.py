@@ -1,6 +1,6 @@
 """
-Motivation plot: accuracy vs binned trust/complexity for text-only, grid-only, and
-adaptive switching.
+Draws the motivation figure. It bins the records by trust and complexity and plots the
+text-only, grid-only and adaptive-switching accuracy across those bins.
 """
 
 import json

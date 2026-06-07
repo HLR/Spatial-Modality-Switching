@@ -1,5 +1,6 @@
 """
-Run only the unified full-grid reasoning mode over a dataset (process_sample, run).
+Runs only the unified full-grid reasoning mode over a dataset. process_sample() handles one
+sample and run() iterates the dataset with resume support.
 """
 
 import os

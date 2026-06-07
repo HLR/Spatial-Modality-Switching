@@ -1,6 +1,7 @@
 """
-SpaRTUN text/triples QA: answer questions from the story and/or extracted triples in
-selectable modes (text-only, triples-only, grid).
+Answers SpaRTUN questions from the story and/or the extracted triples in selectable modes
+(text-only, triples-only, grid). main() parses the flags and runs the chosen modes over the
+dataset.
 """
 
 from __future__ import annotations

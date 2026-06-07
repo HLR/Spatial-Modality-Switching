@@ -1,6 +1,8 @@
 """
-StepGame switching prompts: Q1 support/answer prompts, Q2 paraphrase, the symbolic
-text-only QA prompt, unified relations+variants, and hard-language scoring.
+The StepGame switching prompts. They cover the Q1 baseline-and-support prompt, the
+support-only and ablated answer prompts, the Q2 paraphrase prompt, the few-shot symbolic
+text-only QA prompt, the unified relations-and-variants prompt, and the hard-language
+scoring prompt.
 """
 
 from __future__ import annotations

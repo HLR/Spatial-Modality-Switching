@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Single-call whole-story relation extraction variant (run_one, main).
+A whole-story relation-extraction variant that pulls all triples in a single call. run_one()
+processes one story and main() runs the dataset.
 """
 from __future__ import annotations
 import argparse, json, sys, time

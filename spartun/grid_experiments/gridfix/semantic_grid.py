@@ -1,5 +1,6 @@
 """
-Build a layered semantic grid from relations: build_semantic_grid plus parsing helpers.
+Builds a layered semantic grid from relation triples. build_semantic_grid() lays the entities
+out by relation, and parse_semantic_relations_block() reads such a grid back into relations.
 """
 
 from __future__ import annotations

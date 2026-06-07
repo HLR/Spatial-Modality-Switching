@@ -6,9 +6,10 @@
 
 # -*- coding: utf-8 -*-
 """
-Core StepGame grid module: VLLMChatModel (vLLM client + token log), line-by-line relation
-extraction (extract_relations_with_sources), grid placement/rendering, and the
-reasoning-mode prompt builders (text-only, relations-only, grid).
+The core StepGame grid module. VLLMChatModel wraps the vLLM client and logs per-call tokens,
+extract_relations_with_sources() extracts relation triples sentence by sentence, the
+placement and rendering helpers turn those relations into full and pruned grids, and the
+prompt builders produce the text-only, relations-only and grid reasoning prompts.
 """
 
 import re, json, time

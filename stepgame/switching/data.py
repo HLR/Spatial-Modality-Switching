@@ -1,7 +1,8 @@
 """
-StepGame data loading: load_pool (dedup report records + recover question text),
-sample_balanced (per-hop sampling), split_val_test (stratified validation/test split).
-Paths come from CLI args or environment variables.
+Loads and splits the StepGame data. load_pool() reads the report records, de-duplicates them
+and recovers each question's text; sample_balanced() takes an equal number of records per hop;
+and split_val_test() makes a stratified validation/test split. Input paths come from CLI
+arguments or environment variables.
 """
 
 from __future__ import annotations

@@ -1,6 +1,9 @@
 """
-StepGame grid pipeline: per sample, extract relations line-by-line, build the grids, and
-run the text_only / rels_only / grid_unified modes; run() drives the dataset.
+The StepGame grid pipeline. For each sample, process_sample() extracts the relations one
+sentence at a time, builds the full and pruned grids from them, and runs the text-only,
+relations-only and unified-grid reasoning modes while recording tokens and timing. run()
+loads the dataset with resume support, processes the samples in parallel, and writes one
+report per sample.
 """
 
 import os

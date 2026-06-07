@@ -1,7 +1,8 @@
 """
-Validation threshold selection. select_on_validation runs the 4-criteria grid search;
-save_thresholds/load_thresholds persist them; require_thresholds gates the test split so it
-refuses to run without validation-selected thresholds.
+Validation threshold selection and the test-time gate. select_on_validation() grid-searches
+(tau_t, tau_c) and picks the operating point using the paper's four criteria.
+save_thresholds() and load_thresholds() persist the choice, and require_thresholds() makes the
+test split refuse to run without validation-selected thresholds.
 """
 
 from __future__ import annotations

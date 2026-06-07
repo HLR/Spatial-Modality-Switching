@@ -1,7 +1,8 @@
 """
-Switching metric package: complexity weights (config), sat + aggregation (complexity),
-trust T=0.6F+0.4P (trust), the short-circuit cascade (shortcircuit), and validation
-threshold selection (thresholds).
+The switching-metric package. It exposes the per-dataset complexity weights (config), the
+complexity aggregation (complexity), the trust formula T = 0.6F + 0.4P (trust), the
+short-circuit routing cascade (shortcircuit), and the validation threshold selection
+(thresholds).
 """
 
 from common.switching.config import (  # noqa: F401

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Switching ablation: correlate each signal with outcomes, compare trust-only vs
-complexity-only vs both policies, and break down per-signal cost. Reads existing results.
+Ablation study over an existing switching run. It correlates each signal with the
+text/grid/switch outcomes, compares trust-only, complexity-only and combined threshold
+policies, and breaks the token cost down by signal. main() runs the three sections and
+prints the tables.
 """
 
 from __future__ import annotations

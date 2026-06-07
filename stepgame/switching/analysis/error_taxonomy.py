@@ -1,6 +1,7 @@
 """
-GPT-based error taxonomy: classifies why text-only failures happen (composite/diagonal
-relations, hallucination, transitivity, hard language).
+Categorises text-only failures with a GPT call. It asks the model why each failure happened
+(composite or diagonal relations, hallucination, transitivity, or hard language) and
+aggregates the counts into a taxonomy.
 """
 
 import json, os, time, re

@@ -1,6 +1,7 @@
 """
-Fine-grained grid construction: get_fg_grid, build_pruned_fg_grid_for_question,
-prune_grid_from_full_grid.
+Builds the fine-grained grid. get_fg_grid() renders the full grid,
+prune_grid_from_full_grid() drops the irrelevant rows and columns, and
+build_pruned_fg_grid_for_question() produces the question-aware pruned grid.
 """
 from __future__ import annotations
 import json, sys

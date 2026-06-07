@@ -1,9 +1,10 @@
 """
-SpaRTUN switching pipeline + CLI. Per instance it computes trust (Q1 faithfulness, Q2
-plausibility) and complexity (Q3, Table-5 weights) with the short-circuit, then routes text
-vs grid using validation-gated thresholds. call_ollama_llama/call_gpt_5_1 are the model
-calls; run_spartun_dataset_one_pretty_json drives a dataset; the __main__ block tunes on
-validation and gates the test split.
+The SpaRTUN switching pipeline and command-line entry point. For each instance it computes
+trust from a faithfulness check (Q1) and a paraphrase/flip check (Q2), computes complexity
+(Q3) with the Table-5 weights, applies the short-circuit, and routes the answer to text or
+grid. call_ollama_llama() and call_gpt_5_1() are the model calls,
+run_spartun_dataset_one_pretty_json() runs a whole dataset, and the __main__ block tunes the
+thresholds on validation and gates the test split.
 """
 
 import os

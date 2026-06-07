@@ -1,6 +1,7 @@
 """
-Per-model config table: ModelConfig + the MODELS registry (vLLM id, token caps, thinking
-support, default thresholds); get_model looks one up.
+The per-model configuration table. ModelConfig describes one model's vLLM id, token caps,
+thinking support and default thresholds; MODELS is the registry of supported models; and
+get_model() returns the entry for a given key.
 """
 
 from __future__ import annotations

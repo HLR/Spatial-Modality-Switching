@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-StepGame switching CLI (one runner for all models). Validation tunes thresholds and the
-test split is gated on them. run_batch runs the instances; summarize_decided and
-token_time_summary report accuracy and cost.
+Command-line runner for the StepGame switching experiment, shared by every model. The
+validation split tunes and saves the thresholds and the test split is gated on them.
+run_batch() runs all instances concurrently and writes each result, summarize_decided() and
+token_time_summary() report the final accuracy and cost, and main() wires up the splits.
 """
 
 from __future__ import annotations

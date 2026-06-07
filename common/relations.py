@@ -1,6 +1,8 @@
 """
-StepGame relation vocabulary and parsing: normalize_relation, extract_json_object,
-split_sentences, find_entities, extract_answer, compute_correct, stability_maxfreq.
+The StepGame relation vocabulary and the parsing helpers built on it. normalize_relation()
+canonicalises a relation label, extract_json_object() pulls the first JSON object out of a
+model reply, and extract_answer() and compute_correct() turn a reply into a scored answer.
+find_entities(), split_sentences() and stability_maxfreq() are small text utilities.
 """
 
 from __future__ import annotations

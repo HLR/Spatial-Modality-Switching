@@ -1,7 +1,9 @@
 """
-StepGame per-instance pipeline. StepGamePipeline computes faithfulness, complexity and
-plausibility with the short-circuit cascade and routes text vs grid. Helpers: support
-matching/ablation, record-field extraction, compute_complexity_stepgame.
+Runs the switching pipeline for one StepGame instance. StepGamePipeline.run_instance()
+computes faithfulness, complexity and plausibility in the short-circuit order and routes the
+instance to text or grid. compute_complexity_stepgame() builds C from the per-component
+scores, and the module also holds the support-matching, story-ablation and record-field
+helpers.
 """
 
 from __future__ import annotations

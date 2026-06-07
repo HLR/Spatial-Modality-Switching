@@ -1,7 +1,7 @@
 """
-SpaRTUN relation extraction: per-sentence triple extraction followed by a coreference-fix
-pass. call_model dispatches to vLLM or OpenAI; build_extractor_prompt / build_coref_prompt
-are the prompts.
+Extracts spatial relations from SpaRTUN stories. It pulls triples one sentence at a time and
+then runs a coreference-fix pass over them. call_model() dispatches a prompt to the vLLM or
+OpenAI backend, and build_extractor_prompt() and build_coref_prompt() are the two prompts.
 """
 
 from __future__ import annotations

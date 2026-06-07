@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-ReSQ end-to-end pipeline: per context, extract relations, build and prune a grid, then
-answer each question in four QA modes plus an ensemble. QA runs on vLLM; grid construction
-uses vLLM or GPT depending on GRID_BACKEND.
+The end-to-end ReSQ pipeline. For each context it extracts the relations, builds and prunes a
+grid, and then answers every question in four QA modes plus an ensemble that reads all four.
+Question answering runs on the vLLM model, while grid construction runs on vLLM or GPT
+depending on GRID_BACKEND. call_llm() and call_grid_llm() are the model calls, and the loop at
+the bottom of the file drives the dataset.
 """
 
 import os

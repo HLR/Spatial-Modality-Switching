@@ -1,6 +1,6 @@
 """
-Motivation plots on the test set comparing text-only, grid-only and adaptive accuracy
-across trust/complexity bins; make_figure renders them.
+Draws the test-set motivation figures comparing text-only, grid-only and adaptive accuracy
+across trust/complexity bins. make_figure() renders and saves the panels.
 """
 
 import json

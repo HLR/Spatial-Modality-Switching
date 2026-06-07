@@ -1,8 +1,9 @@
 """
-LLM clients. VLLMClient calls a local vLLM server (OpenAI-compatible);
-OpenAIResponsesClient is the GPT-5-mini helper; GPTChatModel is GPT-5.1 with a
-USD cost ledger. VLLMConfig holds endpoint/model/token settings; get_openai_client
-reads OPENAI_API_KEY.
+The LLM client classes used everywhere. VLLMClient.call() sends one chat request to
+a local vLLM server and returns the text with token counts. OpenAIResponsesClient.call()
+is the GPT-5-mini helper used for paraphrase and coreference generation. GPTChatModel.invoke()
+talks to GPT-5.1 and tracks spend against a shared USD ledger. get_openai_client() builds the
+OpenAI client lazily from OPENAI_API_KEY.
 """
 
 from __future__ import annotations

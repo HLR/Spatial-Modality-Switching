@@ -1,6 +1,6 @@
 """
-Text/triples QA prompt builders (yes-no and free-response) for story-only and
-triples-only inputs.
+Builds the text and triples question-answering prompts (yes/no and free-response) for
+story-only and triples-only inputs.
 """
 
 from __future__ import annotations

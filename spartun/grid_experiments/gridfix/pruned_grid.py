@@ -1,6 +1,7 @@
 """
-Question-aware grid pruning: select the relevant entities, expand container chains, and
-build a pruned semantic grid; _call_vllm is the model call.
+Prunes a grid to a question. It selects the entities relevant to the question, expands
+container chains, and builds a pruned semantic grid; _call_vllm() is the model call used by
+the entity selector.
 """
 
 from __future__ import annotations

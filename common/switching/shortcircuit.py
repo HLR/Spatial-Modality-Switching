@@ -1,6 +1,8 @@
 """
-Short-circuit routing cascade. after_faithfulness then after_complexity decide as early
-as possible; final_route keeps text iff T>=tau_t and C<tau_c. Stage/Route hold a step's outcome.
+The short-circuit routing cascade, which avoids computing signals it does not need.
+after_faithfulness() decides from the faithfulness score alone when possible,
+after_complexity() decides once complexity is known, and final_route() applies the full
+rule (keep text iff T >= tau_t and C < tau_c). Stage and Route hold a step's outcome.
 """
 
 from __future__ import annotations

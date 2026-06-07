@@ -1,5 +1,6 @@
 """
-Direct grid-QA prompts built from a grid + question: build_direct_yn, build_direct_fr.
+Builds the direct grid-QA prompts. build_direct_yn() and build_direct_fr() turn a grid and a
+question into a yes/no or free-response prompt.
 """
 
 from __future__ import annotations

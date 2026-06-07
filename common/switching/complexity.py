@@ -1,6 +1,7 @@
 """
-Complexity C: clip01, sat(x,c)=x/(x+c), and weighted_complexity (combine the per-component
-scores with a dataset's Table-5 weights).
+Computes the complexity score C. sat(x, c) is the saturating ratio x/(x+c) used to squash
+raw counts, clip01() clamps a value to [0, 1], and weighted_complexity() combines the
+per-component scores with a dataset's Table-5 weights and returns the final C.
 """
 
 from __future__ import annotations

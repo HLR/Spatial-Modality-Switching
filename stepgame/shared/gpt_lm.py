@@ -1,6 +1,7 @@
 """
-GPTChatModel: a GPT-5.1 drop-in for the grid pipeline's lm2, with a shared USD cost
-ledger and spend cap.
+Provides GPTChatModel, a GPT-5.1 stand-in for the grid pipeline's model object. Its invoke()
+sends a chat request and records token usage, and a shared on-disk ledger caps the total
+spend across stages.
 """
 import os, re, time, threading
 from openai import OpenAI

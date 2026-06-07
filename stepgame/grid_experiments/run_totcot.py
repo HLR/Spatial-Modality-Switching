@@ -1,5 +1,6 @@
 """
-Tree-of-Thought CoT reasoning runner over StepGame samples (process_sample, run).
+Runs a Tree-of-Thought / chain-of-thought reasoning mode over StepGame samples.
+process_sample() solves one sample and run() drives the dataset.
 """
 
 import os

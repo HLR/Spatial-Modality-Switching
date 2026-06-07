@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Run the QA pipelines (text / triples / full grid / pruned grid / CoS) entirely on GPT.
+Runs the question-answering pipelines (text, triples, full grid, pruned grid, and
+chain-of-symbol) entirely on GPT. run_pipeline() executes one pipeline and main() drives them
+all over the dataset.
 """
 import os, sys, json, time, argparse, statistics, re, threading
 from concurrent.futures import ThreadPoolExecutor

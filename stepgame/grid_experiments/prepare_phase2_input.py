@@ -1,5 +1,6 @@
 """
-Flatten phase-1 output into a phase-2 input file (parse_objects, main).
+Converts the phase-1 output into a flat phase-2 input file. parse_objects() reads the
+entities from a record and main() writes the converted records.
 """
 
 import json

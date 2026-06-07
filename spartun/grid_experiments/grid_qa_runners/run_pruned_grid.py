@@ -1,6 +1,6 @@
 """
-Pruned fine-grained grid QA: build a question-aware pruned grid (gridfix.pruned_grid_fg)
-and answer on the vLLM model.
+Pruned fine-grained grid question answering. For each question it builds a question-aware
+pruned grid and asks the vLLM model; main() runs the dataset.
 """
 from __future__ import annotations
 import argparse, json, os, sys, time

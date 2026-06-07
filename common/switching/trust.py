@@ -1,6 +1,7 @@
 """
-Trustworthiness: trustworthiness(F,P)=0.6F+0.4P and trust_bounds (the reachable T range
-over P, used by the short-circuit).
+The trustworthiness score. trustworthiness(F, P) returns T = 0.6F + 0.4P, or F alone when
+plausibility is unavailable, and trust_bounds(F) returns the lowest and highest T reachable
+over P, which the short-circuit uses to decide early.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
-Full-grid QA runner: build a grid from a record's relations and answer each question on
-the vLLM model.
+Full-grid question answering. It builds a grid from each record's relations and asks the
+vLLM model every question; main() runs the dataset.
 """
 from __future__ import annotations
 import argparse, json, os, sys, time

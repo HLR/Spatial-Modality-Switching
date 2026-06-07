@@ -1,5 +1,6 @@
 """
-Deterministic grid builder from relation triples: build_grid_from_relations.
+Deterministically builds a grid from relation triples. build_grid_from_relations() places the
+entities on a grid from their pairwise relations.
 """
 
 from __future__ import annotations

@@ -1,5 +1,6 @@
 """
-Place entities on a grid by solving the relation constraints with SWI-Prolog (solve_layout).
+Places the entities on a grid by solving their relation constraints with SWI-Prolog.
+solve_layout() builds and runs the Prolog program and returns the coordinates.
 """
 
 import os

@@ -1,6 +1,7 @@
 """
-Configuration for the switching metric: ComplexityConfig (Table-5 weights + saturation
-caps), the per-dataset COMPLEXITY_CONFIGS, the tau grid, and per-model thresholds.
+Configuration for the switching metric. ComplexityConfig holds one dataset's Table-5
+component weights and saturation caps, and COMPLEXITY_CONFIGS maps each dataset to its
+config. It also defines the tau search grid and the per-model default thresholds.
 """
 
 from __future__ import annotations

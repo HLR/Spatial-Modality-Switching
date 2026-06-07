@@ -1,6 +1,8 @@
 """
-JSON/JSONL IO helpers: read_jsonl, iter_concat_json (concatenated/pretty JSON),
-write_jsonl, append_jsonl, dump_json.
+Small JSON/JSONL IO helpers. read_jsonl() loads one object per line, while
+iter_concat_json() reads files that hold concatenated or pretty-printed JSON.
+write_jsonl() and append_jsonl() write records as lines, and dump_json() writes a
+single indented JSON file.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-SpaRTUN switching analysis: load trust and prediction files, select thresholds on a
-validation split, and produce the accuracy / cost / correlation tables.
+Analysis of the SpaRTUN switching results. It loads the trust and prediction files, selects
+thresholds on a validation split, and produces the accuracy, cost and correlation tables.
 """
 from __future__ import annotations
 import os, sys, json, csv, math, argparse, random, statistics, warnings
