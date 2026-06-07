@@ -1,5 +1,5 @@
 """
-Provides GPTChatModel, a GPT-5.1 stand-in for the grid pipeline's model object. Its invoke()
+Provides GPTChatModel, which runs the grid pipeline on OpenAI gpt-5.1 instead of vLLM. Its invoke()
 sends a chat request and records token usage, and a shared on-disk ledger caps the total
 spend across stages.
 """

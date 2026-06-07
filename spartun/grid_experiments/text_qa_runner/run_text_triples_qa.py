@@ -215,7 +215,7 @@ def _ollama_with_retry(lm, prompt: str, max_retries: int = 2
 
 
 # ---------------------------------------------------------------------------
-# 3-prompt grid pipeline (matches your existing notebook setup)
+# 3-prompt grid pipeline
 # ---------------------------------------------------------------------------
 
 def _accumulate_usage(u: Dict[str, int], lm) -> None:

@@ -117,7 +117,7 @@ def get_ground_truth(inst: Dict[str, Any]) -> str:
 
 def get_grid_correct(inst: Dict[str, Any]) -> Optional[bool]:
     """Prefer ``reasoning_modes.grid_unified.correct`` (the unified one-shot grid
-    solver); fall back to the legacy ``solver.final_prediction_vs_gold.correct``."""
+    solver); fall back to ``solver.final_prediction_vs_gold.correct``."""
     rm = inst.get("reasoning_modes", None)
     if isinstance(rm, dict):
         gu = rm.get("grid_unified", None)
@@ -282,7 +282,7 @@ class StepGamePipeline:
         support_text = " ".join([s.strip() for s in support_sentences if isinstance(s, str)]).strip()
 
         # ---- For validation (no short-circuit) fire the GPT complexity calls now
-        #      so they overlap Q1S/Q1C exactly as the original driver did. ----
+        #      so they overlap the Q1S/Q1C calls. ----
         fut_hl = fut_unified = None
         if not short_circuit:
             fut_hl = self._submit(self._gpt_call, prompts.prompt_hard_language(support_text))

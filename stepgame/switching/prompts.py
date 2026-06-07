@@ -110,8 +110,8 @@ QUESTION:
 
 
 def prompt_symbolic_qa(story_text: str, question_text: str) -> str:
-    """Few-shot text-only baseline prompt (mirrors the grid pipeline's
-    ``text_only`` reasoning mode used by the original Qwen3-32B reports)."""
+    """Few-shot text-only baseline prompt: solve the StepGame question directly
+    from the story, with no extracted relations or grid."""
     return f"""You answer multi-hop spatial reasoning questions from the StepGame benchmark.
 Output exactly one label from this set: left, right, above, below, upper-left, upper-right, lower-left, lower-right, overlap.
 After thinking, respond with a single JSON object on its own line: {{"answer": "<one label>"}}. No extra prose.

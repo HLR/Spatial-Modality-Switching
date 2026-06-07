@@ -77,7 +77,7 @@ def setting_qwen32b(trust_file, name):
     """Qwen3-32B SpaRTUN setting. Text/triples come from a synthetic file
     extracted from the trust json's Q1 outputs (the canonical text-only
     prediction file `qwen32b_text_triples_thinking.jsonl` is empty due to a
-    404 model-name bug during the original run; the Q1 baseline path on the
+    404 model-name bug during that run; the Q1 baseline path on the
     trust file is the same prompt template and recovers the answers
     losslessly)."""
     return {

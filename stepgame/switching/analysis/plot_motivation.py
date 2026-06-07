@@ -16,7 +16,7 @@ OUT_PNG     = "/home/ubuntu/switch/motivation_trust_complexity.png"
 TAU_T       = 0.7
 TAU_C       = 0.55
 
-# Colors (match notebook palette)
+# Colors
 TEXT_COLOR    = "#B1D8B7"
 GRID_COLOR    = "#18453B"
 ADAPT_COLOR   = "#1E6B5A"

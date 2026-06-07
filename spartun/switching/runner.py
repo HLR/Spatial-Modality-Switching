@@ -79,9 +79,8 @@ def call_ollama_llama(prompt: str,
                       temperature: float = 0.0,
                       thinking: Optional[bool] = None) -> str:
     """
-    Originally an Ollama wrapper; here re-pointed at our vLLM server
-    (Qwen 3 32B FP8) via OpenAI-compatible chat.completions, keeping the same
-    signature so downstream callsites do not need to change.
+    Send a single-turn prompt to the vLLM server (OpenAI-compatible
+    chat.completions) and return the text.
 
     Thinking mode: pass `thinking=True/False` to override per-call.
     If `thinking is None` we fall back to the VLLM_ENABLE_THINKING env var

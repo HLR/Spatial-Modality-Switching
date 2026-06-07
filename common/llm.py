@@ -165,9 +165,9 @@ class OpenAIResponsesClient:
 # GPT-5.1 chat-completions model with a shared USD cost ledger
 # ============================================================
 class GPTChatModel:
-    """Drop-in reasoning model that mirrors the vLLM chat interface but talks to
-    OpenAI ``gpt-5.1`` via ``chat.completions``.  A shared on-disk ledger caps
-    total spend across sequential stages.  Used by the grid experiments."""
+    """Reasoning model backed by OpenAI ``gpt-5.1`` (via ``chat.completions``)
+    with the same call interface as the vLLM client, so the grid experiments can
+    use either backend.  A shared on-disk ledger caps total spend across stages."""
 
     def __init__(self, model: str = "gpt-5.1", default_max_tokens: int = 4096,
                  effort: Optional[str] = None):
@@ -213,7 +213,7 @@ class GPTChatModel:
             except Exception:
                 pass
 
-    # ---- thread-local token log (same shape the grid runners expect) ----
+    # ---- thread-local token log read by the grid runners ----
     def _log(self):
         if not hasattr(self._tls, "log"):
             self._tls.log = []

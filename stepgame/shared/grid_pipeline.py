@@ -47,8 +47,8 @@ import threading as _threading
 
 
 class VLLMChatModel:
-    """Drop-in replacement for langchain OllamaLLM.invoke(prompt) using vLLM's
-    OpenAI-compatible chat completions API.
+    """Send one chat request to vLLM (OpenAI-compatible chat completions) and
+    return the cleaned text.
 
     - enables Qwen thinking via chat_template_kwargs.enable_thinking=True
     - strips the <think>...</think> block from the returned text so downstream
@@ -146,7 +146,7 @@ def timed_invoke(model, prompt: str, timeout_s: int = 890) -> str:
 
 # ============================================================
 # ============ PART A: Paragraph → Relations & Grids =========
-# (same as before; stage1/2 prompts kept verbatim)
+# stage-1 and stage-2 extraction prompts
 # ============================================================
 # --- Stage-2 prompt builder + caller ---
 
@@ -2310,7 +2310,7 @@ def build_rels_only_prompt(triples: List[Dict[str, str]], question: str) -> str:
             f"Now solve:\nTriples: {_fmt_triples(triples)}\nQuestion: {question}\nAnswer:")
 
 
-# Single-prompt grid reasoning ("grid_unified"): replaces the 3-step pipeline
+# Single-prompt grid reasoning ("grid_unified")
 # (coords → coarse → straight/diagonal) with one long few-shot prompt that gives
 # the model the pruned grid + question and asks for a final label directly.
 _GRID_UNIFIED_PREAMBLE = (
