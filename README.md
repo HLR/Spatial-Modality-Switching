@@ -21,7 +21,7 @@ This repository contains the code for our work on **adaptive modality selection 
 ├── stepgame/
 │   ├── switching/           # StepGame switching experiments
 │   ├── grid_experiments/    # relation extraction and grid construction
-│   └── shared/              # LLM clients and prompt builders for grid modes
+│   └── shared/             
 │
 ├── spartun/
 │   ├── switching/           # SpaRTUN switching experiments
@@ -62,8 +62,6 @@ The experiments use the following environment variables when applicable:
 | `OPENAI_API_KEY`   | API key for OpenAI model calls                                        |
 | `VLLM_BASE_URL`    | Local OpenAI-compatible vLLM endpoint                                 |
 | `VLLM_MODEL`       | Served vLLM model identifier                                          |
-| `STEPGAME_REPORTS` | `:`-separated StepGame report files; alternative to `--data`          |
-| `STEPGAME_SAMPLES` | `:`-separated raw StepGame sample files used to recover question text |
 
 ## Running the Switching Experiments
 
@@ -89,15 +87,6 @@ python -m stepgame.switching.run_switching \
     --out-dir runs/qwen8b
 ```
 
-Alternatively, run validation and test sequentially with:
-
-```bash
-python -m stepgame.switching.run_switching \
-    --model qwen8b \
-    --split all \
-    --data /path/to/stepgame_reports.jsonl \
-    --out-dir runs/qwen8b
-```
 
 ### SpaRTUN
 
@@ -109,8 +98,6 @@ python -m spartun.switching.runner \
     --split all \
     --out-dir runs/spartun
 ```
-
-See [`stepgame/README.md`](stepgame/README.md) and [`spartun/README.md`](spartun/README.md) for the full list of supported models, command-line flags, and grid experiment commands.
 
 ## Citation
 
