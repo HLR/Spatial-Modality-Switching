@@ -63,7 +63,16 @@ The experiments use the following environment variables when applicable:
 | `VLLM_BASE_URL`    | Local OpenAI-compatible vLLM endpoint                                 |
 | `VLLM_MODEL`       | Served vLLM model identifier                                          |
 
-## Running the Switching Experiments
+## Running the Experiments
+
+Each experiment has a single entry point:
+
+| Experiment         | Run this                                       | Input |
+| ------------------ | ---------------------------------------------- | ----- |
+| StepGame switching | `python -m stepgame.switching.run_switching`   | `--data` gridded StepGame reports |
+| SpaRTUN switching  | `python -m spartun.switching.runner`           | `--input` SpaRTUN relations JSON |
+| ReSQ pipeline      | `python resq/grid_experiments/resq_md.py`      | `resq/grid_experiments/test_resq.json` (bundled) |
+
 
 ### StepGame
 
@@ -98,6 +107,16 @@ python -m spartun.switching.runner \
     --split all \
     --out-dir runs/spartun
 ```
+
+### ReSQ
+
+ReSQ runs the grid-based reasoning pipeline directly (no threshold tuning). Set the served model and run:
+
+```bash
+VLLM_MODEL=<served-model> python resq/grid_experiments/resq_md.py
+```
+
+Grids are built with GPT by default; set `RESQ_GRID_BACKEND=vllm` to build them on the served model instead.
 
 ## Citation
 
