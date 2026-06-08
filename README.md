@@ -65,17 +65,6 @@ The experiments use the following environment variables when applicable:
 
 ## Running the Experiments
 
-Each experiment has a single entry point:
-
-| Experiment         | Run this                                       | Input |
-| ------------------ | ---------------------------------------------- | ----- |
-| StepGame switching | `python -m stepgame.switching.run_switching`   | `--data` gridded StepGame reports |
-| SpaRTUN switching  | `python -m spartun.switching.runner`           | `--input` SpaRTUN relations JSON |
-| ReSQ pipeline      | `python resq/grid_experiments/resq_md.py`      | `resq/grid_experiments/test_resq.json` (bundled) |
-| StepGame grid      | `python stepgame/grid_experiments/run_phase1.py` | a StepGame samples `.jsonl` |
-| SpaRTUN grid       | `python spartun/grid_experiments/grid_qa_runners/run_pruned_grid.py` | `relations.json` from the extractor |
-
-
 ### StepGame
 
 First tune the switching thresholds on the validation split. This saves `thresholds.json` in the specified output directory.
