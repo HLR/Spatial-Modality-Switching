@@ -2,7 +2,7 @@
 """
 End-to-end analysis of a finished switching run from its saved result files. It rebuilds the
 per-record token and time costs, computes the policy metrics, selects thresholds, and emits
-the accuracy and cost tables. No new model calls are made.
+the accuracy and cost tables.
 """
 import os, sys, json, csv, math, warnings
 from collections import defaultdict
