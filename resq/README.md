@@ -3,14 +3,12 @@
 
 **Data.** ReSQ is released alongside SpaRTUN at <https://github.com/HLR/SpaRTUN>
 
-The complexity weights for ReSQ reuse the SpaRTUN configuration in
-[`common/switching/config.py`](../common/switching/config.py).
 
 ```
 final_code/resq/
 └── grid_experiments/
-    ├── resq_md.py        single canonical pipeline (toggleable backend)
-    └── test_resq.json    the dataset (153 contexts / 610 YN questions)
+    ├── resq_md.py       
+    └── test_resq.json    the dataset
 ```
 
 ## What the pipeline does, per context
