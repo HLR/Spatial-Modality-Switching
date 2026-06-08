@@ -42,7 +42,7 @@ def setting_llama70b(trust_file, name):
         "gold_json": "relations.json",
         # prediction files: (path, field, selected_path)
         "text":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_text_triples.jsonl", "text_only",   "selected_option"),
-        "grid":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_pruned_grid_fg.jsonl", "pruned_grid", "parsed.selected_option"),
+        "grid":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option"),
         "relation": ("/home/ubuntu/spartun/gridfix/llama70b_v7_text_triples.jsonl", "triples_only", "selected_option"),
         "coord":  None,   # not available -> skipped
         "trust_json": trust_file,
@@ -65,7 +65,7 @@ def setting_llama70b_oldcoref(trust_file, token_src, name):
     template, so reasoning-token size is unchanged by the relation source)."""
     s = setting_llama70b(trust_file, name)
     s["text"]     = ("/home/ubuntu/spartun/gridfix/llama70b_text_triples.jsonl", "text_only",   "selected_option")
-    s["grid"]     = ("/home/ubuntu/spartun/gridfix/llama70b_pruned_grid_fg.jsonl", "pruned_grid", "parsed.selected_option")
+    s["grid"]     = ("/home/ubuntu/spartun/gridfix/llama70b_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option")
     s["relation"] = ("/home/ubuntu/spartun/gridfix/llama70b_text_triples.jsonl", "triples_only", "selected_option")
     s["token_source"] = token_src
     s["grid_reason_tok"] = 6357   # measured grid-reasoning tokens (v7 capture); fallback when grid file has none
@@ -86,7 +86,7 @@ def setting_qwen32b(trust_file, name):
         "name": name,
         "gold_json": "relations.json",
         "text":     ("/home/ubuntu/spartun/gridfix/_synth_qwen32b_text_triples_from_trust.jsonl", "text_only",    "selected_option"),
-        "grid":     ("/home/ubuntu/spartun/gridfix/qwen32b_pruned_grid_fg.jsonl",                 "pruned_grid",  "parsed.selected_option"),
+        "grid":     ("/home/ubuntu/spartun/gridfix/qwen32b_pruned_grid_fine.jsonl",                 "pruned_grid",  "parsed.selected_option"),
         "relation": ("/home/ubuntu/spartun/gridfix/_synth_qwen32b_text_triples_from_trust.jsonl", "triples_only", "selected_option"),
         "coord":    None,
         "trust_json": trust_file,

@@ -17,8 +17,8 @@ from gridfix.text_prompts import (
 )
 from gridfix.prompts_direct import build_direct_yn, build_direct_fr
 import gridfix.pruned_grid as PG
-import gridfix.pruned_grid_fg as PGF
-from gridfix.pruned_grid_fg import build_pruned_fg_grid_for_question, get_fg_grid, prune_grid_from_full_grid
+import gridfix.pruned_grid_fine as PGF
+from gridfix.pruned_grid_fine import build_pruned_fg_grid_for_question, get_fg_grid, prune_grid_from_full_grid
 from gridfix.pruned_grid import assign_disambig_labels
 from collections import defaultdict
 sys.path.insert(0, "/home/ubuntu/sota")

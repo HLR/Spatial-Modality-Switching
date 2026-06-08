@@ -50,7 +50,7 @@ def main():
     os.environ["VLLM_MODEL"]    = args.model
     os.environ["VLLM_BASE_URL"] = args.base_url
     sys.path.insert(0, args.gridfix_path)
-    from gridfix.pruned_grid_fg import build_pruned_fg_grid_for_question
+    from gridfix.pruned_grid_fine import build_pruned_fg_grid_for_question
     from gridfix.pruned_grid import _call_vllm, get_last_usage
     from gridfix.prompts_direct import build_direct_yn, build_direct_fr
 

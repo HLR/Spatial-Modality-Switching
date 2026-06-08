@@ -15,7 +15,7 @@ from gridfix.pruned_grid import (
     assign_disambig_labels,
     _call_vllm,
 )
-from gridfix.template_fixed import build_grid_from_relations
+from gridfix.grid_template import build_grid_from_relations
 
 # ---------- load stored FG-format grids for the 100 records ----------
 _STORED_FG_GRIDS: Dict[str, str] = {}
@@ -35,7 +35,7 @@ def _ensure_stored_loaded():
 
 def get_fg_grid(record: Dict[str, Any]) -> str:
     """Returns full grid in Row(r) Col(c) format.
-    ALWAYS uses the updated template_fixed builder (with multi-parent containment
+    ALWAYS uses the updated grid_template builder (with multi-parent containment
     + container tangentiality markers) — stored cache is intentionally bypassed
     to ensure we test the latest grid format."""
     rid = record.get("identifier") or ""
