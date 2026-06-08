@@ -72,6 +72,8 @@ Each experiment has a single entry point:
 | StepGame switching | `python -m stepgame.switching.run_switching`   | `--data` gridded StepGame reports |
 | SpaRTUN switching  | `python -m spartun.switching.runner`           | `--input` SpaRTUN relations JSON |
 | ReSQ pipeline      | `python resq/grid_experiments/resq_md.py`      | `resq/grid_experiments/test_resq.json` (bundled) |
+| StepGame grid      | `python stepgame/grid_experiments/run_phase1.py` | a StepGame samples `.jsonl` |
+| SpaRTUN grid       | `python spartun/grid_experiments/grid_qa_runners/run_pruned_grid.py` | `relations.json` from the extractor |
 
 
 ### StepGame
@@ -97,6 +99,13 @@ python -m stepgame.switching.run_switching \
 ```
 
 
+Grid experiments build the grid and run the reasoning modes (relation extraction → grid → text/relations/grid answers):
+
+```bash
+VLLM_MODEL=<served-model> PYTHONPATH=stepgame/shared \
+    python stepgame/grid_experiments/run_phase1.py samples.jsonl out.jsonl
+```
+
 ### SpaRTUN
 
 SpaRTUN follows the same validation-then-test protocol.
@@ -106,6 +115,18 @@ python -m spartun.switching.runner \
     --input /path/to/spartun_switch_input.json \
     --split all \
     --out-dir runs/spartun
+```
+
+Grid experiments first extract relations from the stories, then answer with the pruned grid:
+
+```bash
+# 1) extract relations
+python spartun/grid_experiments/relation_extraction/extract_relations_pipeline.py \
+    --input stories.json --output relations.json --model <served-model>
+
+# 2) grid QA
+python spartun/grid_experiments/grid_qa_runners/run_pruned_grid.py \
+    --model <served-model> --input relations.json --output preds.jsonl
 ```
 
 ### ReSQ
