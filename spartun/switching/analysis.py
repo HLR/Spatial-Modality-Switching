@@ -7,25 +7,22 @@ from __future__ import annotations
 import os, sys, json, csv, math, argparse, random, statistics, warnings
 from collections import defaultdict
 
-SEED = 42                  # matches existing pipeline split
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from common.switching.config import SPARTUN           # noqa: E402
+from common.switching.trust import TRUST_W            # noqa: E402
+
+SEED = 42
 VAL_FRAC = 0.20
 
-# ----- complexity Variant A weights (from stored components) -----
-# SpaRTUN complexity weights (user-specified): emphasize HL + CF (the two
-# factors most predictive of text failure); SB/CL/EL light, DB/SD=0.
-CA_W = {"support_burden_SB": 0.11, "chain_length_CL": 0.11,
-        "hard_language_HL": 0.33, "entity_load_EL": 0.11,
-        "coref_difficulty_CF": 0.33}
-TRUST_W = (0.60, 0.40)     # (q1, q2)
+# complexity component weights, keyed to match the stored component fields
+CA_W = {"support_burden_SB": SPARTUN.weights["SB"], "chain_length_CL": SPARTUN.weights["CL"],
+        "hard_language_HL": SPARTUN.weights["HL"], "entity_load_EL": SPARTUN.weights["EL"],
+        "coref_difficulty_CF": SPARTUN.weights["CF"]}
 
-# relation-extraction / grid-construction token cost per record (user-specified;
-# not separately logged). Added to grid route (grid built from extracted
-# relations) and to the relation-only route. Text route has none. Time: N/A.
-#   whole-story single call ≈ 1,520 tok/record
-#   per-line coref pipeline ≈ 25,000 tok/record (many extraction+coref calls)
-# Overridable per setting via cfg["grid_build_tok"]; module global set per run.
-EXTRACTION_TOK = 1520
-_GRID_EXTRA_TOK = EXTRACTION_TOK   # set by run_setting from cfg
+# extraction + grid-construction token cost per record (not in the result files;
+# fallback constant, overridable via cfg["grid_build_tok"] or EXTRACTION_TOK env)
+EXTRACTION_TOK = int(os.environ.get("EXTRACTION_TOK", "1520"))
+_GRID_EXTRA_TOK = EXTRACTION_TOK
 
 # threshold sweep grid
 TAU_GRID = [round(0.05 * i, 2) for i in range(0, 21)]   # 0.00 .. 1.00
@@ -51,25 +48,21 @@ def setting_llama70b(trust_file, name):
 
 
 def setting_llama70b_hybrid(trust_file, token_src, name):
-    """Main results from `trust_file` (complete run, no tokens); signal-token
-    UNIT costs calibrated from `token_src` (token-capture run)."""
+    """Main results from `trust_file`; signal-token unit costs from `token_src`."""
     s = setting_llama70b(trust_file, name)
     s["token_source"] = token_src
     return s
 
 
 def setting_llama70b_perline_coref(trust_file, token_src, name):
-    """Per-line coref-fixed relations (instead of the whole-story extractor).
-    The grid file lacks recorded tokens, so we
-    supply the measured grid-reasoning unit cost as a fallback (same prompt
-    template, so reasoning-token size is unchanged by the relation source)."""
+    """Per-line coref-fixed relations instead of the whole-story extractor."""
     s = setting_llama70b(trust_file, name)
     s["text"]     = ("runs/spartun/llama70b_text_triples.jsonl", "text_only",   "selected_option")
     s["grid"]     = ("runs/spartun/llama70b_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option")
     s["relation"] = ("runs/spartun/llama70b_text_triples.jsonl", "triples_only", "selected_option")
     s["token_source"] = token_src
-    s["grid_reason_tok"] = 6357   # measured grid-reasoning tokens; fallback when grid file has none
-    s["grid_build_tok"] = 24815   # per-line extraction + coref construction, tok/record
+    s["grid_reason_tok"] = 6357   # fallback when the grid file has no recorded tokens
+    s["grid_build_tok"] = 24815
     return s
 
 
