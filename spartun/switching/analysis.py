@@ -19,8 +19,8 @@ CA_W = {"support_burden_SB": SPARTUN.weights["SB"], "chain_length_CL": SPARTUN.w
         "hard_language_HL": SPARTUN.weights["HL"], "entity_load_EL": SPARTUN.weights["EL"],
         "coref_difficulty_CF": SPARTUN.weights["CF"]}
 
-# extraction + grid-construction token cost per record (not in the result files;
-# fallback constant, overridable via cfg["grid_build_tok"] or EXTRACTION_TOK env)
+# Default config: the extraction + grid-construction token cost per record is not
+# recorded in the result files, so it is set here (override via the EXTRACTION_TOK env).
 EXTRACTION_TOK = int(os.environ.get("EXTRACTION_TOK", "1520"))
 _GRID_EXTRA_TOK = EXTRACTION_TOK
 
@@ -61,8 +61,8 @@ def setting_llama70b_perline_coref(trust_file, token_src, name):
     s["grid"]     = ("runs/spartun/llama70b_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option")
     s["relation"] = ("runs/spartun/llama70b_text_triples.jsonl", "triples_only", "selected_option")
     s["token_source"] = token_src
-    s["grid_reason_tok"] = 6357   # fallback when the grid file has no recorded tokens
-    s["grid_build_tok"] = 24815
+    s["grid_reason_tok"] = 6357   # default config; not recorded in this grid file
+    s["grid_build_tok"] = 24815   # default config; not recorded in the result files
     return s
 
 
