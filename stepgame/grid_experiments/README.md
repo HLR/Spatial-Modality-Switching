@@ -1,4 +1,4 @@
-# `stepgame/grid_experiments/`
+# Grid Experiments
 
 Grid pipeline runners (extraction → grid → reasoning modes).
 Each script reads `VLLM_MODEL` / `VLLM_BASE_URL` and its input/output paths from flags or
