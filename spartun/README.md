@@ -45,9 +45,6 @@ python -m spartun.switching.runner --input cor2ef_<model>.json --split val  --ou
 python -m spartun.switching.runner --input cor2ef_<model>.json --split test --out-dir runs/spartun
 ```
 
-Validation uses the first `--val-frac` (default 0.2) of contexts with the **full** pipeline
-(every signal computed, so the grid-search is valid); the test split uses the rest at the validation-selected thresholds. 
-
 ### Useful environment variables
 
 * `VLLM_MODEL`, `VLLM_BASE_URL`, `VLLM_ENABLE_THINKING` — local reasoning model config.
