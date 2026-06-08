@@ -102,12 +102,12 @@ SETTINGS = {
         "llama70b_gptq2q3"),
     "llama70b_llamaq2q3": setting_llama70b("runs/spartun/trust_eval_llama70b_llamaq2q3.json", "llama70b_llamaq2q3"),
     "llama70b_self_full": setting_llama70b("runs/spartun/trust_eval_llama70b_llamaq2q3_FULL.jsonl", "llama70b_self_full"),
-    # 2026-06-03 cross-coref Llama-70B self-signal trust evals (Q1+Q2+Q3 by 70B itself)
-    "llama70b_self_llamacoref":   setting_llama70b("runs/spartun/trust_eval_llama70b_llamacoref_self_FULL_20260603.json",   "llama70b_self_llamacoref"),
-    "llama70b_self_qwen32bclean": setting_llama70b("runs/spartun/trust_eval_llama70b_qwen32bclean_self_FULL_20260603.json", "llama70b_self_qwen32bclean"),
-    "llama70b_self_qwen14b":      setting_llama70b("runs/spartun/trust_eval_llama70b_qwen14b_self_FULL_20260603.json",      "llama70b_self_qwen14b"),
-    "llama70b_self_qwen8b":       setting_llama70b("runs/spartun/trust_eval_llama70b_qwen8b_self_FULL_20260603.json",       "llama70b_self_qwen8b"),
-    "llama70b_self_gpt51":        setting_llama70b("runs/spartun/trust_eval_llama70b_gpt51_self_FULL_20260603.json",        "llama70b_self_gpt51"),
+    # cross-coref Llama-70B self-signal trust evals (Q1+Q2+Q3 by 70B itself)
+    "llama70b_self_llamacoref":   setting_llama70b("runs/spartun/trust_eval_llama70b_llamacoref_self_FULL.json",   "llama70b_self_llamacoref"),
+    "llama70b_self_qwen32bclean": setting_llama70b("runs/spartun/trust_eval_llama70b_qwen32bclean_self_FULL.json", "llama70b_self_qwen32bclean"),
+    "llama70b_self_qwen14b":      setting_llama70b("runs/spartun/trust_eval_llama70b_qwen14b_self_FULL.json",      "llama70b_self_qwen14b"),
+    "llama70b_self_qwen8b":       setting_llama70b("runs/spartun/trust_eval_llama70b_qwen8b_self_FULL.json",       "llama70b_self_qwen8b"),
+    "llama70b_self_gpt51":        setting_llama70b("runs/spartun/trust_eval_llama70b_gpt51_self_FULL.json",        "llama70b_self_gpt51"),
     # per-line coref-fixed relation extraction
     "llama70b_perline_coref": setting_llama70b_perline_coref(
         "runs/spartun/trust_eval_llama70b_full173.json",
