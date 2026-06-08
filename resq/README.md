@@ -1,9 +1,7 @@
 # ReSQ
 
 
-**Data.** ReSQ is released alongside SpaRTUN at <https://github.com/HLR/SpaRTUN>; cite
-Mirzaee & Kordjamshidi, 2022 (see the top-level README). The 610-question
-test split used here is bundled as `grid_experiments/test_resq.json`.
+**Data.** ReSQ is released alongside SpaRTUN at <https://github.com/HLR/SpaRTUN>
 
 The complexity weights for ReSQ reuse the SpaRTUN configuration in
 [`common/switching/config.py`](../common/switching/config.py).
