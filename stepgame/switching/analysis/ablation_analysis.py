@@ -276,8 +276,8 @@ def main():
     ap.add_argument('test_jsonl')
     ap.add_argument('val_jsonl')
     ap.add_argument('--orig-sources', nargs='+',
-                    default=['/home/ubuntu/stepgame/qwen332b_vllm_new1000_reports.jsonl',
-                             '/home/ubuntu/stepgame/qwen332b_vllm_new3000_reports.jsonl'])
+                    default=['data/stepgame/qwen332b_vllm_new1000_reports.jsonl',
+                             'data/stepgame/qwen332b_vllm_new3000_reports.jsonl'])
     args = ap.parse_args()
     test_records = read_jsonl(args.test_jsonl)
     val_records = read_jsonl(args.val_jsonl)

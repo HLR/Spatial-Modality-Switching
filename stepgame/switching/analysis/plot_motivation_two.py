@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-SWITCH_FILE = "/home/ubuntu/switch/qwen32b_vllm_run/test_results.jsonl"
+SWITCH_FILE = "runs/stepgame/qwen32b_vllm_run/test_results.jsonl"
 
 TEXT_COLOR   = "#9ED5A8"   # lightest visible green
 GRID_COLOR   = "#3F9168"   # medium green
@@ -226,4 +226,4 @@ if __name__ == "__main__":
     # Recommended balanced threshold: both trust + complexity contribute
     make_figure(records, tau_t=0.95, tau_c=0.50,
                 suptitle="Qwen3-32B / StepGame  (test n=1000, $\\tau_t$=0.95, $\\tau_c$=0.50)",
-                out_png="/home/ubuntu/switch/motivation_t095_c050.png")
+                out_png="runs/stepgame/motivation_t095_c050.png")

@@ -4,9 +4,9 @@ A whole-story relation-extraction variant that pulls all triples in a single cal
 processes one story and main() runs the dataset.
 """
 from __future__ import annotations
-import argparse, json, sys, time
+import argparse, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-sys.path.insert(0, "/home/ubuntu/spartun")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_relations_pipeline as P
 import baseline_relation_extraction as B
 
@@ -108,7 +108,7 @@ def run_one(item, model):
     raw, usage = P.call_vllm(prompt, model=model, temperature=0.0, max_tokens=14000,
                              return_usage=True)
     out = dict(item)
-    out["predicted_relations_v7"] = B.parse_relations(raw)
+    out["predicted_relations"] = B.parse_relations(raw)
     out["_v7_raw"] = raw; out["_v7_model"] = model
     out["_v7_prompt_tokens"] = usage.get("prompt_tokens")
     out["_v7_completion_tokens"] = usage.get("completion_tokens")
@@ -132,17 +132,16 @@ def main():
         for fut in as_completed(futs):
             i=futs[fut]
             try: out[i]=fut.result()
-            except Exception as e: out[i]={**items[i],"_v7_error":str(e),"predicted_relations_v7":[]}
+            except Exception as e: out[i]={**items[i],"_error":str(e),"predicted_relations":[]}
             done+=1
-            print(f"[{done}/{len(items)}] {out[i].get('identifier','?')}: {len(out[i].get('predicted_relations_v7') or [])} relations", flush=True)
-    json.dump({"model":args.vllm_model,"method":"whole_story_v7_clean","data":out}, open(args.output,"w"), indent=2)
+            print(f"[{done}/{len(items)}] {out[i].get('identifier','?')}: {len(out[i].get('predicted_relations') or [])} relations", flush=True)
+    json.dump({"model":args.vllm_model,"method":"whole_story","data":out}, open(args.output,"w"), indent=2)
     print(f"\nDone. {len(out)} items in {time.time()-t0:.1f}s. Wrote {args.output}")
-    pl,rl,fl=B.score(out,"predicted_relations_v7",True); ps,rs,fs=B.score(out,"predicted_relations_v7",False)
-    print("\n=== v7-clean (no dataset prior) accuracy vs GT ===")
+    pl,rl,fl=B.score(out,"predicted_relations",True); ps,rs,fs=B.score(out,"predicted_relations",False)
+    print("\n=== whole-story extraction accuracy vs ground truth ===")
     print(f"  LENIENT  P={pl:.3f} R={rl:.3f} F1={fl:.3f}")
     print(f"  STRICT   P={ps:.3f} R={rs:.3f} F1={fs:.3f}")
-    print("  v4=0.810/0.686  per-line=0.775/0.656")
-    print(f"  total_pred={sum(len(r.get('predicted_relations_v7') or []) for r in out)}  empty={sum(1 for r in out if not (r.get('predicted_relations_v7') or []))}")
+    print(f"  total_pred={sum(len(r.get('predicted_relations') or []) for r in out)}  empty={sum(1 for r in out if not (r.get('predicted_relations') or []))}")
 
 
 if __name__ == "__main__":

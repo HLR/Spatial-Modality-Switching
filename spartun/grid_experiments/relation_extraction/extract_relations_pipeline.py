@@ -139,7 +139,7 @@ def _load_key_from_local_script() -> str:
     candidate_paths = [
         os.path.join(os.path.dirname(os.path.abspath(__file__)),
                      "spartqa_exp_script.py"),
-        "/home/ubuntu/spartun/spartqa_exp_script.py",
+        "data/spartun/spartqa_exp_script.py",
     ]
     for p in candidate_paths:
         if not os.path.exists(p):

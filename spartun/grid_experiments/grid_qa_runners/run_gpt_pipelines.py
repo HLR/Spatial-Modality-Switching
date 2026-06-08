@@ -21,10 +21,10 @@ import gridfix.pruned_grid_fine as PGF
 from gridfix.pruned_grid_fine import build_pruned_fg_grid_for_question, get_fg_grid, prune_grid_from_full_grid
 from gridfix.pruned_grid import assign_disambig_labels
 from collections import defaultdict
-sys.path.insert(0, "/home/ubuntu/sota")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cos_vllm_qwen14b_runner as COS  # guarded main(); safe to import
 
-INPUT  = "/home/ubuntu/spartun/cor2ef_qwen3_32b_50pct.json"
+INPUT  = "data/spartun/cor2ef_qwen3_32b_50pct.json"
 TOTAL_Q = 565  # full size of the 50% subset (for extrapolation)
 
 # ---------------- GPT-5.1 client ----------------
@@ -185,7 +185,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="process only first N questions (sample)")
     ap.add_argument("--pipelines", default="cos,pruned_grid,full_grid,text_only,triples_only")
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--out", default="/home/ubuntu/spartun/gridfix/gpt51_50pct_pipelines.jsonl")
+    ap.add_argument("--out", default="runs/spartun/gpt51_50pct_pipelines.jsonl")
     ap.add_argument("--price-in", type=float, default=1.25, help="$/1M input tokens (ASSUMED gpt-5.1)")
     ap.add_argument("--price-out", type=float, default=10.0, help="$/1M output tokens (ASSUMED gpt-5.1)")
     args = ap.parse_args()

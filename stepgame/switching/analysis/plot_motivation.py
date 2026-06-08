@@ -11,8 +11,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # ── Config ──────────────────────────────────────────────────────────────────
-SWITCH_FILE = "/home/ubuntu/switch/metric/t1rust_eval_finalqwen3_32b_v2.json"
-OUT_PNG     = "/home/ubuntu/switch/motivation_trust_complexity.png"
+SWITCH_FILE = "runs/stepgame/metric/t1rust_eval_finalqwen3_32b_v2.json"
+OUT_PNG     = "runs/stepgame/motivation_trust_complexity.png"
 TAU_T       = 0.7
 TAU_C       = 0.55
 

@@ -486,7 +486,7 @@ def _triples_to_text(triples: List[Dict[str, Any]]) -> str:
     """
     Render triples as one JSON object per line:
       {"head": "R", "relation": "ntpp", "tail": "O"}
-    This is the format the user requested.  The relation is lowercased to match
+    The relation is lowercased to match
     the example, but the canonical uppercase form is preserved in the parsed
     object (`triples`).
     """

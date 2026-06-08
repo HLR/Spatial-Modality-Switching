@@ -297,7 +297,7 @@ def build_pruned_semantic_grid_for_question(
       relations between the queried entities aren't dropped.
     """
     import sys
-    sys.path.insert(0, "/home/ubuntu/spartun")
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     # Stay on semantic_grid. The OLD Row(r)/Col(c) template was attractive
     # (matches grid_full_direct historical runs) but build_grid_from_relations
     # doesn't assign distinct rows to same-container siblings with chained

@@ -134,7 +134,7 @@ def run(input_jsonl, output_jsonl, limit=None, max_workers=12, timeout_s=890):
                 if done % 10 == 0 or done == total:
                     print(f"  done {done}/{total}")
 
-    print(f"✅ wrote {done} new reports → {output_jsonl}")
+    print(f"wrote {done} new reports → {output_jsonl}")
 
 
 if __name__ == "__main__":

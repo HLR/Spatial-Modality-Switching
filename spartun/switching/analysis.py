@@ -21,8 +21,8 @@ TRUST_W = (0.60, 0.40)     # (q1, q2)
 # relation-extraction / grid-construction token cost per record (user-specified;
 # not separately logged). Added to grid route (grid built from extracted
 # relations) and to the relation-only route. Text route has none. Time: N/A.
-#   v7 whole-story single call ≈ 1,520 tok/record
-#   old per-line coref pipeline ≈ 25,000 tok/record (many extraction+coref calls)
+#   whole-story single call ≈ 1,520 tok/record
+#   per-line coref pipeline ≈ 25,000 tok/record (many extraction+coref calls)
 # Overridable per setting via cfg["grid_build_tok"]; module global set per run.
 EXTRACTION_TOK = 1520
 _GRID_EXTRA_TOK = EXTRACTION_TOK   # set by run_setting from cfg
@@ -41,12 +41,12 @@ def setting_llama70b(trust_file, name):
         "name": name,
         "gold_json": "relations.json",
         # prediction files: (path, field, selected_path)
-        "text":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_text_triples.jsonl", "text_only",   "selected_option"),
-        "grid":   ("/home/ubuntu/spartun/gridfix/llama70b_v7_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option"),
-        "relation": ("/home/ubuntu/spartun/gridfix/llama70b_v7_text_triples.jsonl", "triples_only", "selected_option"),
+        "text":   ("runs/spartun/llama70b_v7_text_triples.jsonl", "text_only",   "selected_option"),
+        "grid":   ("runs/spartun/llama70b_v7_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option"),
+        "relation": ("runs/spartun/llama70b_v7_text_triples.jsonl", "triples_only", "selected_option"),
         "coord":  None,   # not available -> skipped
         "trust_json": trust_file,
-        "out_dir": f"/home/ubuntu/spartun/switch_analysis/{name}",
+        "out_dir": f"data/spartun/switch_analysis/{name}",
     }
 
 
@@ -58,18 +58,18 @@ def setting_llama70b_hybrid(trust_file, token_src, name):
     return s
 
 
-def setting_llama70b_oldcoref(trust_file, token_src, name):
-    """OLD coref-fixed relations (llm_coref, per-line) instead of v7 whole-story.
-    Uses the non-v7 prediction files; grid file lacks recorded tokens so we
+def setting_llama70b_perline_coref(trust_file, token_src, name):
+    """Per-line coref-fixed relations (instead of the whole-story extractor).
+    The grid file lacks recorded tokens, so we
     supply the measured grid-reasoning unit cost as a fallback (same prompt
     template, so reasoning-token size is unchanged by the relation source)."""
     s = setting_llama70b(trust_file, name)
-    s["text"]     = ("/home/ubuntu/spartun/gridfix/llama70b_text_triples.jsonl", "text_only",   "selected_option")
-    s["grid"]     = ("/home/ubuntu/spartun/gridfix/llama70b_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option")
-    s["relation"] = ("/home/ubuntu/spartun/gridfix/llama70b_text_triples.jsonl", "triples_only", "selected_option")
+    s["text"]     = ("runs/spartun/llama70b_text_triples.jsonl", "text_only",   "selected_option")
+    s["grid"]     = ("runs/spartun/llama70b_pruned_grid_fine.jsonl", "pruned_grid", "parsed.selected_option")
+    s["relation"] = ("runs/spartun/llama70b_text_triples.jsonl", "triples_only", "selected_option")
     s["token_source"] = token_src
-    s["grid_reason_tok"] = 6357   # measured grid-reasoning tokens (v7 capture); fallback when grid file has none
-    s["grid_build_tok"] = 24815   # per-line extraction + coref construction (old pipeline), tok/record
+    s["grid_reason_tok"] = 6357   # measured grid-reasoning tokens; fallback when grid file has none
+    s["grid_build_tok"] = 24815   # per-line extraction + coref construction, tok/record
     return s
 
 
@@ -85,40 +85,40 @@ def setting_qwen32b(trust_file, name):
         "model": "Qwen3-32B",
         "name": name,
         "gold_json": "relations.json",
-        "text":     ("/home/ubuntu/spartun/gridfix/_synth_qwen32b_text_triples_from_trust.jsonl", "text_only",    "selected_option"),
-        "grid":     ("/home/ubuntu/spartun/gridfix/qwen32b_pruned_grid_fine.jsonl",                 "pruned_grid",  "parsed.selected_option"),
-        "relation": ("/home/ubuntu/spartun/gridfix/_synth_qwen32b_text_triples_from_trust.jsonl", "triples_only", "selected_option"),
+        "text":     ("runs/spartun/_synth_qwen32b_text_triples_from_trust.jsonl", "text_only",    "selected_option"),
+        "grid":     ("runs/spartun/qwen32b_pruned_grid_fine.jsonl",                 "pruned_grid",  "parsed.selected_option"),
+        "relation": ("runs/spartun/_synth_qwen32b_text_triples_from_trust.jsonl", "triples_only", "selected_option"),
         "coord":    None,
         "trust_json": trust_file,
-        "out_dir":  f"/home/ubuntu/spartun/switch_analysis/{name}",
+        "out_dir":  f"data/spartun/switch_analysis/{name}",
     }
 
 
 SETTINGS = {
     # main stats from the complete 1128 run; token unit-costs from the new capture run
     "llama70b_gptq2q3": setting_llama70b_hybrid(
-        "/home/ubuntu/switchspartun/trust_eval_llama70b_full173.json",
-        "/home/ubuntu/switchspartun/trust_eval_llama70b_gptq2q3.jsonl",
+        "runs/spartun/trust_eval_llama70b_full173.json",
+        "runs/spartun/trust_eval_llama70b_gptq2q3.jsonl",
         "llama70b_gptq2q3"),
-    "llama70b_llamaq2q3": setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_llamaq2q3.json", "llama70b_llamaq2q3"),
-    "llama70b_self_full": setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_llamaq2q3_FULL.jsonl", "llama70b_self_full"),
+    "llama70b_llamaq2q3": setting_llama70b("runs/spartun/trust_eval_llama70b_llamaq2q3.json", "llama70b_llamaq2q3"),
+    "llama70b_self_full": setting_llama70b("runs/spartun/trust_eval_llama70b_llamaq2q3_FULL.jsonl", "llama70b_self_full"),
     # 2026-06-03 cross-coref Llama-70B self-signal trust evals (Q1+Q2+Q3 by 70B itself)
-    "llama70b_self_llamacoref":   setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_llamacoref_self_FULL_20260603.json",   "llama70b_self_llamacoref"),
-    "llama70b_self_qwen32bclean": setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_qwen32bclean_self_FULL_20260603.json", "llama70b_self_qwen32bclean"),
-    "llama70b_self_qwen14b":      setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_qwen14b_self_FULL_20260603.json",      "llama70b_self_qwen14b"),
-    "llama70b_self_qwen8b":       setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_qwen8b_self_FULL_20260603.json",       "llama70b_self_qwen8b"),
-    "llama70b_self_gpt51":        setting_llama70b("/home/ubuntu/switchspartun/trust_eval_llama70b_gpt51_self_FULL_20260603.json",        "llama70b_self_gpt51"),
-    # OLD coref-fixed relation extraction (revert from v7)
-    "llama70b_oldcoref": setting_llama70b_oldcoref(
-        "/home/ubuntu/switchspartun/trust_eval_llama70b_full173.json",
-        "/home/ubuntu/switchspartun/trust_eval_llama70b_gptq2q3.jsonl",
-        "llama70b_oldcoref"),
+    "llama70b_self_llamacoref":   setting_llama70b("runs/spartun/trust_eval_llama70b_llamacoref_self_FULL_20260603.json",   "llama70b_self_llamacoref"),
+    "llama70b_self_qwen32bclean": setting_llama70b("runs/spartun/trust_eval_llama70b_qwen32bclean_self_FULL_20260603.json", "llama70b_self_qwen32bclean"),
+    "llama70b_self_qwen14b":      setting_llama70b("runs/spartun/trust_eval_llama70b_qwen14b_self_FULL_20260603.json",      "llama70b_self_qwen14b"),
+    "llama70b_self_qwen8b":       setting_llama70b("runs/spartun/trust_eval_llama70b_qwen8b_self_FULL_20260603.json",       "llama70b_self_qwen8b"),
+    "llama70b_self_gpt51":        setting_llama70b("runs/spartun/trust_eval_llama70b_gpt51_self_FULL_20260603.json",        "llama70b_self_gpt51"),
+    # per-line coref-fixed relation extraction
+    "llama70b_perline_coref": setting_llama70b_perline_coref(
+        "runs/spartun/trust_eval_llama70b_full173.json",
+        "runs/spartun/trust_eval_llama70b_gptq2q3.jsonl",
+        "llama70b_perline_coref"),
     # Qwen3-32B  (gpt-mini Q2/Q3 signals AND self-signal — same pred file, two trust files)
     "qwen32b_gptmini": setting_qwen32b(
-        "/home/ubuntu/Final_Switch_spartun/trust_qwen32b_gptmini_signals_1121.json",
+        "data/Final_Switch_spartun/trust_qwen32b_gptmini_signals_1121.json",
         "qwen32b_gptmini"),
     "qwen32b_self": setting_qwen32b(
-        "/home/ubuntu/Final_Switch_spartun/trust_qwen32b_self_signals_1121.json",
+        "data/Final_Switch_spartun/trust_qwen32b_self_signals_1121.json",
         "qwen32b_self"),
 }
 

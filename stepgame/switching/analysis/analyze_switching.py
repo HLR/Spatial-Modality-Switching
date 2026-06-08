@@ -14,14 +14,14 @@ CONFIGS = {
     "stepgame_llama3170b": {
         "dataset": "StepGame",
         "model": "LLaMA3.1-70B",
-        "val":  "/home/ubuntu/switch/llama3170b_vllm_run/validation_results.jsonl",
-        "test": "/home/ubuntu/switch/llama3170b_vllm_run/test_results.jsonl",
+        "val":  "runs/stepgame/llama3170b_vllm_run/validation_results.jsonl",
+        "test": "runs/stepgame/llama3170b_vllm_run/test_results.jsonl",
         # grid/text/rels route cost (by_section), keyed by (dataset_id,k_hop)
         "route_cost": "phase1.jsonl",
-        # optional coords/rels accuracy (v3 modes run) + id map -- OFF by default
+        # optional coords/relations accuracy + id map -- OFF by default
         "modes_file": None,
         "id_map": None,
-        "outdir": "/home/ubuntu/switch/analysis_out/stepgame_llama3170b",
+        "outdir": "runs/stepgame/analysis_out/stepgame_llama3170b",
     },
 }
 

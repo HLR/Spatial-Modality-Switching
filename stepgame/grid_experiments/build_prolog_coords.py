@@ -152,7 +152,7 @@ def main():
             if n_total % 200 == 0:
                 print(f"  {n_total} processed (ok={n_ok}, fail={n_fail})")
 
-    print(f"✅ wrote {n_total} records (ok={n_ok}, fail={n_fail}) → {out}")
+    print(f"wrote {n_total} records (ok={n_ok}, fail={n_fail}) → {out}")
 
 
 if __name__ == "__main__":

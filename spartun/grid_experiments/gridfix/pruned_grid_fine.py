@@ -4,8 +4,8 @@ prune_grid_from_full_grid() drops the irrelevant rows and columns, and
 build_pruned_fg_grid_for_question() produces the question-aware pruned grid.
 """
 from __future__ import annotations
-import json, sys
-sys.path.insert(0, "/home/ubuntu/spartun")
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from typing import Any, Dict, List, Set, Tuple
 from collections import defaultdict
 
@@ -21,7 +21,7 @@ from gridfix.grid_template import build_grid_from_relations
 _STORED_FG_GRIDS: Dict[str, str] = {}
 def _ensure_stored_loaded():
     if _STORED_FG_GRIDS: return
-    path = "/home/ubuntu/spartun/gridfix/grid_repaired.jsonl"
+    path = "runs/spartun/grid_repaired.jsonl"
     try:
         with open(path) as f:
             for L in f:

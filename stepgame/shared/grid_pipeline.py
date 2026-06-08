@@ -2741,7 +2741,7 @@ def validate_jsonl(input_jsonl: str, output_jsonl: str, limit: Optional[int] = N
                 if done % 10 == 0 or done == total:
                     print(f"  done {done}/{total}")
 
-    print(f"✅ wrote {done} validation reports → {output_jsonl}")
+    print(f"wrote {done} validation reports → {output_jsonl}")
 # =========================
 # Demo
 # =========================

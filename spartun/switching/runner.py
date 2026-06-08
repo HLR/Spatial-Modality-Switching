@@ -1564,8 +1564,8 @@ def run_instance_one_record_spartun(
     q1c_prompt = prompt_answer_only_allow_dontknow_spartun(ablated_story, question, candidate_answers)
     unified_prompt = prompt_unified_paraphrase_and_flip(support_sentences, question, story_text=story)
 
-    # Trust-side calls: thinking OFF to save tokens; per user direction
-    # (only Q1A, B, R keep thinking on for the actual answer pipelines).
+    # Trust-side calls use thinking OFF to save tokens;
+    # only the answer pipelines (Q1A, baseline, relations) keep thinking on.
     fut_q1s     = _submit(call_ollama_llama, q1s_prompt, model=llama_model, temperature=temp, thinking=False)
     fut_q1c     = _submit(call_ollama_llama, q1c_prompt, model=llama_model, temperature=temp, thinking=False)
     fut_unified = _submit(call_gpt_5_1, unified_prompt, model=gpt_model)
