@@ -42,7 +42,7 @@ The datasets are not redistributed in this repository. Please download them from
 
 | Dataset        | Source                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
-| StepGame       | `correct_clean` split from https://github.com/Fangjun-Li/SpatialLM-StepGame/tree/main/data/correct_clean |
+| StepGame       | `correct_clean` split from https://github.com/Fangjun-Li/SpatialLM-StepGame                              |
 | SpaRTUN & ReSQ | https://github.com/HLR/SpaRTUN                                                                           |
 
 ## Installation
