@@ -25,10 +25,15 @@ from gridfix.text_prompts import (
     build_fr_triples_only_prompt,
 )
 from gridfix.prompts_direct import build_direct_yn, build_direct_fr
-from gridfix.prompts_semantic import (
-    build_direct_yn as build_semantic_yn,
-    build_direct_fr as build_semantic_fr,
-)
+# Semantic-grid QA prompts are only needed for --grid-format semantic.
+# Import lazily so text-only / triples-only runs work without that module.
+try:
+    from gridfix.prompts_semantic import (
+        build_direct_yn as build_semantic_yn,
+        build_direct_fr as build_semantic_fr,
+    )
+except ModuleNotFoundError:
+    build_semantic_yn = build_semantic_fr = None
 
 
 DEFAULT_MODEL = "Qwen/Qwen3-32B-FP8"
