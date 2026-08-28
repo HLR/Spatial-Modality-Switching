@@ -54,9 +54,11 @@ class ComplexityConfig:
 # EL active).  CF = 0 (entities are explicitly named).
 STEPGAME = ComplexityConfig(
     name="stepgame",
-    weights={"SB": 0.20, "SD": 0.15, "CL": 0.20, "HL": 0.25, "DB": 0.10, "EL": 0.10, "CF": 0.00},
+    # EL dropped: nearly collinear with CL (r ~ 1.0) so it adds no independent
+    # signal; removing it leaves adaptive accuracy unchanged.  Its 0.10 mass is
+    # redistributed proportionally to the surviving components (sum stays 1.0).
+    weights={"SB": 0.222, "SD": 0.167, "CL": 0.222, "HL": 0.278, "DB": 0.111, "EL": 0.00, "CF": 0.00},
     # SB and CL: difficulty rises sharply up to 5 hops, diminishing beyond.
-    # EL: c = median entity count (~6).
     caps={"SB": 5.0, "CL": 5.0, "EL": 6.0},
 )
 
@@ -66,9 +68,11 @@ STEPGAME = ComplexityConfig(
 # directional primitives, no diagonal labels).
 SPARTUN = ComplexityConfig(
     name="spartun",
-    weights={"SB": 0.11, "SD": 0.00, "CL": 0.11, "HL": 0.33, "DB": 0.00, "EL": 0.11, "CF": 0.33},
-    # SB uses #identified support sentences -> shorter chains, c = 3.
-    # EL: c = median entity count (~10).  CL inherits the shorter-chain cap.
+    # SB dropped: near-zero correlation with correctness (~-0.03); removing it
+    # sharpens C (-0.196 -> -0.224).  Its 0.11 mass is redistributed proportionally
+    # to the surviving components (CL/HL/EL/CF) so C stays on [0, 1].
+    weights={"SB": 0.00, "SD": 0.00, "CL": 0.124, "HL": 0.371, "DB": 0.00, "EL": 0.124, "CF": 0.371},
+    # EL: c = median entity count (~10).  CL uses the shorter-chain cap.
     caps={"SB": 3.0, "CL": 3.0, "EL": 10.0},
 )
 

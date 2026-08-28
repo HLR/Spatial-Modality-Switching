@@ -5,6 +5,8 @@ __pycache__/
 .venv/
 venv/
 .env
+env
+.ipynb_checkpoints/
 
 # Experiment outputs
 runs/
@@ -27,3 +29,6 @@ data/
 
 # local harness settings (may capture commands)
 .claude/settings.local.json
+
+# Per-model / dated experiment output dirs
+runs_*/

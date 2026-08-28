@@ -19,7 +19,7 @@ class ModelConfig:
     display_name: str
     vllm_model: str
     base_url: str = "http://localhost:8016/v1"
-    temperature: float = 0.7
+    temperature: float = 0.0  # deterministic decoding: stable signals + reproducible runs
     max_tokens_think: int = 6000
     max_tokens_nothink: int = 1200
     gpt_model: str = "gpt-5-mini"

@@ -55,7 +55,7 @@ def get_openai_client() -> Optional[OpenAI]:
 class VLLMConfig:
     base_url: str = "http://localhost:8016/v1"
     model: str = "Qwen/Qwen3-8B-FP8"
-    temperature: float = 0.7
+    temperature: float = 0.0
     max_tokens_think: int = 6000
     max_tokens_nothink: int = 1200
     timeout_s: int = 600

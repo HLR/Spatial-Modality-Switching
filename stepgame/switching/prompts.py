@@ -7,9 +7,40 @@ scoring prompt.
 
 from __future__ import annotations
 
+import os
 from typing import List
 
 from common.relations import REL_OPTIONS_NO_DK, REL_OPTIONS_WITH_DK
+
+# When set, the support-only / ablated / paraphrase sub-answers are elicited with
+# the same careful, reason-first style as the full-story baseline prompt, instead
+# of the terse answer-only phrasing. With thinking disabled the terse version emits
+# no reasoning and guesses the composed relation, which collapses on multi-hop
+# questions; asking it to reason the way the baseline does recovers that reasoning
+# within the same call and token class, without few-shot examples.
+_SUBANSWER_COT = os.environ.get("STEPGAME_SUBANSWER_COT", "").strip() not in ("", "0", "false", "False")
+
+_COT_JUSTIFICATION = (
+    "<Think carefully and reason step by step from the given sentences, exactly as "
+    "you would when solving from the full story, to work out the spatial relation "
+    "asked.>"
+)
+
+
+def _justification(default: str) -> str:
+    return _COT_JUSTIFICATION if _SUBANSWER_COT else default
+
+
+_COT_RULE = (
+    "- Reason through the relation carefully before answering, the same way you "
+    "would for the full story.\n"
+    "- Only answer 'dont know' if the given sentences express no spatial relation "
+    "at all between the entities; do not abstain merely because it needs interpretation."
+)
+
+
+def _cot_rule() -> str:
+    return f"\n{_COT_RULE}" if _SUBANSWER_COT else ""
 
 SEMANTICS_BLOCK = """
 Frame pin:
@@ -60,7 +91,7 @@ def prompt_answer_only_allow_dk(text_block: str, question: str) -> str:
     return f"""
 Return EXACTLY this JSON:
 {{
-  "justification": "<think carefully and give your reasoning based on the Support sentences given>",
+  "justification": "{_justification('<think carefully and give your reasoning based on the Support sentences given>')}",
   "answer": "<one of: {options_list}>"
 }}
 
@@ -68,7 +99,7 @@ Rules:
 - USE ONLY the given text.
 - Don't need to have very specific answers, sometimes vague words like over there, at the center could be used ignore them. Focus on the main relation.
 - If insufficient to determine a unique answer, return "dont know".
-- Do NOT guess.
+- Do NOT guess.{_cot_rule()}
 
 {SEMANTICS_BLOCK}
 
@@ -87,7 +118,7 @@ def prompt_q2_answer_from_text(text_block: str, question: str) -> str:
     return f"""
 Return EXACTLY this JSON:
 {{
-  "justification": "<reasoning using ONLY the text>",
+  "justification": "{_justification('<reasoning using ONLY the text>')}",
   "answer": "<one of: {opts}>"
 }}
 
@@ -95,7 +126,7 @@ Rules:
 - USE ONLY the TEXT.
 - Don't need to have very specific answers, sometimes vague words like over there, at the center could be used ignore them. Focus on the main relation.
 - If insufficient, return "dont know".
-- Do NOT guess.
+- Do NOT guess.{_cot_rule()}
 
 {SEMANTICS_BLOCK}
 

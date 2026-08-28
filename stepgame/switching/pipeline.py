@@ -207,7 +207,8 @@ class StepGamePipeline:
         self.self_signal = self_signal or (
             os.environ.get("SWITCH_GPT_AS_LLAMA", "").strip() not in ("", "0", "false", "False"))
         self.cfg = COMPLEXITY_CONFIGS["stepgame"]
-        self._gpt = OpenAIResponsesClient(model_cfg.gpt_model)
+        signal_model = os.environ.get("SWITCH_SIGNAL_MODEL", model_cfg.gpt_model)
+        self._gpt = OpenAIResponsesClient(signal_model)
         if model_cfg.uses_gpt_reasoner:
             self._gpt_reasoner = GPTChatModel(model=model_cfg.vllm_model)
             self._vllm = None
@@ -263,7 +264,8 @@ class StepGamePipeline:
             per_call_log.append({"label": label, **tok})
 
         # ---- ROUND 1: Q1A (think ON) + symbolic baseline (think ON) ----
-        fut_q1a = self._submit(self._reason, prompts.prompt_q1_baseline_and_support(story, question), True)
+        _q1a_think = os.environ.get("STEPGAME_Q1A_THINK", "1").strip() not in ("0", "false", "False", "")
+        fut_q1a = self._submit(self._reason, prompts.prompt_q1_baseline_and_support(story, question), _q1a_think)
         fut_sym = self._submit(self._reason, prompts.prompt_symbolic_qa(story, question), True)
 
         q1a_raw, q1a_tok = fut_q1a.result()
@@ -281,11 +283,17 @@ class StepGamePipeline:
             support_sentences = cand[:2] if cand else story_sents2[:2]
         support_text = " ".join([s.strip() for s in support_sentences if isinstance(s, str)]).strip()
 
+        # A record may carry a pre-computed complexity to reuse (experiment mode:
+        # re-run trust only, hold complexity fixed). When present the hard-language
+        # GPT call is skipped and the cached complexity is used for the decision.
+        reuse_cx = inst.get("_reuse_complexity")
+
         # ---- For validation (no short-circuit) fire the GPT complexity calls now
         #      so they overlap the Q1S/Q1C calls. ----
         fut_hl = fut_unified = None
         if not short_circuit:
-            fut_hl = self._submit(self._gpt_call, prompts.prompt_hard_language(support_text))
+            if reuse_cx is None:
+                fut_hl = self._submit(self._gpt_call, prompts.prompt_hard_language(support_text))
             fut_unified = self._submit(self._gpt_call, prompts.prompt_unified_relations_variants(support_sentences, question))
 
         # ---- ROUND 2: Q1S (support-only) + Q1C (ablated), both think OFF ----
@@ -327,24 +335,26 @@ class StepGamePipeline:
         flip_applied = False
         if route is None:
             if short_circuit:  # GPT calls were deferred — fire them now
-                fut_hl = self._submit(self._gpt_call, prompts.prompt_hard_language(support_text))
+                if reuse_cx is None:
+                    fut_hl = self._submit(self._gpt_call, prompts.prompt_hard_language(support_text))
                 fut_unified = self._submit(self._gpt_call, prompts.prompt_unified_relations_variants(support_sentences, question))
 
-            hl_raw, hl_tok = fut_hl.result()
-            _log("GPT_hard_language", hl_tok)
-            hl_parsed = extract_json_object(hl_raw)
-            for it in (hl_parsed.get("items", []) if isinstance(hl_parsed, dict) else []):
-                if not isinstance(it, dict):
-                    continue
-                sp = str(it.get("span", "")).strip()
-                if not sp:
-                    continue
-                try:
-                    d = float(it.get("difficulty", 0.0))
-                except Exception:
-                    d = 0.0
-                hl_items.append({"span": sp, "type": str(it.get("type", "direction")).strip().lower(),
-                                 "difficulty": clip01(d)})
+            if fut_hl is not None:
+                hl_raw, hl_tok = fut_hl.result()
+                _log("GPT_hard_language", hl_tok)
+                hl_parsed = extract_json_object(hl_raw)
+                for it in (hl_parsed.get("items", []) if isinstance(hl_parsed, dict) else []):
+                    if not isinstance(it, dict):
+                        continue
+                    sp = str(it.get("span", "")).strip()
+                    if not sp:
+                        continue
+                    try:
+                        d = float(it.get("difficulty", 0.0))
+                    except Exception:
+                        d = 0.0
+                    hl_items.append({"span": sp, "type": str(it.get("type", "direction")).strip().lower(),
+                                     "difficulty": clip01(d)})
 
             uni_raw, uni_tok = fut_unified.result()
             _log("GPT_unified", uni_tok)
@@ -381,9 +391,14 @@ class StepGamePipeline:
             flipped_q = str(flip_cons.get("flipped_question", question) or question).strip()
             flip_applied = bool(flip_cons.get("flip_applied", False))
 
-            complexity = compute_complexity_stepgame(
-                story, question, support_sentences, k_hop, direct_rels, hl_items, self.cfg)
-            q3 = float(complexity["complexity_score_0_1"])
+            if reuse_cx is not None:
+                q3 = float(reuse_cx)
+                complexity = {"complexity_score_0_1": q3,
+                              "components": inst.get("_reuse_complexity_components")}
+            else:
+                complexity = compute_complexity_stepgame(
+                    story, question, support_sentences, k_hop, direct_rels, hl_items, self.cfg)
+                q3 = float(complexity["complexity_score_0_1"])
 
             # ===== CASCADE STEP 2: complexity bound =====
             if short_circuit:

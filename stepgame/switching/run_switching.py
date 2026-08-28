@@ -128,10 +128,12 @@ def summarize_decided(records: List[Dict[str, Any]], tau_t: float, tau_c: float)
 def token_time_summary(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     tp = sum((r.get("tokens", {}) or {}).get("total_prompt", 0) for r in records)
     tc = sum((r.get("tokens", {}) or {}).get("total_completion", 0) for r in records)
+    tr = sum((r.get("tokens", {}) or {}).get("total_reasoning", 0) for r in records)
     times = [(r.get("timing", {}) or {}).get("instance_total_sec", 0.0) for r in records]
     return {
         "n_records": len(records),
         "total_prompt_tokens": tp, "total_completion_tokens": tc,
+        "total_reasoning_tokens": tr,
         "total_tokens": tp + tc,
         "avg_tokens_per_record": (tp + tc) / max(1, len(records)),
         "avg_instance_sec": sum(times) / max(1, len(times)),
@@ -149,7 +151,7 @@ def main() -> None:
     ap.add_argument("--samples", nargs="*", default=None, help="raw sample file(s); or set STEPGAME_SAMPLES")
     ap.add_argument("--out-dir", default=None, help="output dir (default runs/<model>)")
     ap.add_argument("--per-hop", type=int, default=125)
-    ap.add_argument("--n-val", type=int, default=250)
+    ap.add_argument("--n-val", type=int, default=350)
     ap.add_argument("--smoke-n", type=int, default=5)
     ap.add_argument("--tau-t", type=float, default=None, help="override trust threshold")
     ap.add_argument("--tau-c", type=float, default=None, help="override complexity threshold")
@@ -226,6 +228,9 @@ def main() -> None:
               f"balanced={sel['selection_balanced']}")
         print(f"SELECTED: tau_t={sel['tau_t']:.2f}, tau_c={sel['tau_c']:.2f}  (saved -> {path})")
         print(summary_string(evaluate_policy(val_results, sel["tau_t"], sel["tau_c"]), "validation/BEST"))
+        val_tokens = token_time_summary(val_results)
+        print("Validation token+time:", val_tokens)
+        sel["tokens_time"] = val_tokens
         dump_json(os.path.join(out_dir, "validation_sweep.json"), sel)
 
     # ---- TEST (gated on validation thresholds) ----

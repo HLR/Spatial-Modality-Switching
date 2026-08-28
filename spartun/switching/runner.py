@@ -2314,14 +2314,48 @@ def save_correlation_plots(records: List[Dict[str, Any]], out_dir: str) -> Dict[
 # 15) MAIN
 # ============================================================
 
+# Grid-QA correctness is NOT in the relation-extraction input; it must be joined
+# from a grid-eval file (identifier -> grid correctness). Set SPARTUN_GRID_EVAL to a
+# JSONL with an `identifier` and a grid field (SPARTUN_GRID_FIELD, default grid_full).
+_GRID_EVAL_CACHE: Optional[Dict[str, int]] = None
+def _grid_eval_lookup() -> Optional[Dict[str, int]]:
+    global _GRID_EVAL_CACHE
+    if _GRID_EVAL_CACHE is not None:
+        return _GRID_EVAL_CACHE or None
+    path = os.environ.get("SPARTUN_GRID_EVAL", "")
+    field = os.environ.get("SPARTUN_GRID_FIELD", "grid_full")
+    m: Dict[str, int] = {}
+    if path and os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                ident = str(r.get("identifier", r.get("meta", {}).get("dataset_id", "")))
+                if ident and field in r:
+                    m[ident] = 1 if r[field] else 0
+    if not m:
+        print("[WARN] SPARTUN_GRID_EVAL not set / empty — grid_correct will be None "
+              "(do NOT use text_only_with_relations as grid).")
+    _GRID_EVAL_CACHE = m
+    return m or None
+
+
 def _to_common_record(r: Dict[str, Any]) -> Dict[str, Any]:
     """Adapt a SpaRTUN result record to the shape common.metrics expects."""
     sc = r.get("scores", {}) or {}
     lm = r.get("lm_correct", {}) or {}
+    grid_lut = _grid_eval_lookup()
+    ident = str((r.get("meta", {}) or {}).get("dataset_id", ""))
+    grid_correct = grid_lut.get(ident) if grid_lut else None  # real grid pipeline, joined by identifier
     return {
         "meta": r.get("meta", {}),
         "text_correct": lm.get("baseline_symbolic_text_only"),   # text route
-        "grid_correct": lm.get("text_only_with_relations"),      # grid/relation route
+        "grid_correct": grid_correct,                            # real grid route (joined, NOT text_only_with_relations)
         "scores": {
             "trust": float(sc.get("trustworthiness_score", 0.0)),
             "complexity": (None if sc.get("complexity_score") is None else float(sc.get("complexity_score"))),
