@@ -51,16 +51,20 @@ else:
 
 
 def _format_coords(layout: Dict[str, List[int]], keep: Optional[set] = None) -> str:
-    """Format coords in the Row(N)/Col(N) convention used everywhere else in
-    this pipeline. Prolog's screen-style (smaller y = above, smaller x = left)
-    maps directly: Prolog y → Row, Prolog x → Col, both 1-indexed."""
-    items = []
-    for name in sorted(layout.keys()):
-        if keep is not None and name not in keep:
-            continue
-        x, y = layout[name]
-        items.append(f"{name} at Row({y + 1}), Col({x + 1})")
-    return "; ".join(items) if items else "(no coordinates available)"
+    """Render the solved layout as Cartesian (x, y) coordinate tuples — x
+    increases to the right, y increases upward — e.g. "X=(0, 0), W=(1, 0),
+    O=(2, 0)". The Prolog KB solves in this same Cartesian frame, so coordinates
+    are emitted directly. Coordinates are shifted so the shown entities start at
+    the origin; only relative positions matter for the answer."""
+    shown = [n for n in layout.keys() if keep is None or n in keep]
+    if not shown:
+        return "(no coordinates available)"
+    # order left-to-right, then bottom-to-top, so the chain reads naturally
+    shown.sort(key=lambda n: (layout[n][0], layout[n][1]))
+    min_x = min(layout[n][0] for n in shown)
+    min_y = min(layout[n][1] for n in shown)
+    items = [f"{n}=({layout[n][0] - min_x}, {layout[n][1] - min_y})" for n in shown]
+    return ", ".join(items)
 
 
 def build_coords_prompt(layout, question, pruned=False):

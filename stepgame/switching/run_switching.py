@@ -155,6 +155,10 @@ def main() -> None:
     ap.add_argument("--smoke-n", type=int, default=5)
     ap.add_argument("--tau-t", type=float, default=None, help="override trust threshold")
     ap.add_argument("--tau-c", type=float, default=None, help="override complexity threshold")
+    ap.add_argument("--grid-cost", type=float, default=None,
+                    help="grid pipeline tokens per instance; enables the cost criterion in "
+                         "threshold selection (also read from SWITCH_GRID_COST). Default: off "
+                         "(switch rate used as the efficiency proxy).")
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--self-signal", action="store_true",
                     help="compute the trust/complexity signals with the reasoning model "
@@ -221,7 +225,10 @@ def main() -> None:
         val_results = read_jsonl(val_out)
         if not val_results:
             sys.exit("No validation results to select thresholds from.")
-        sel = select_on_validation(val_results)
+        _grid_cost = args.grid_cost
+        if _grid_cost is None and os.environ.get("SWITCH_GRID_COST", "").strip():
+            _grid_cost = float(os.environ["SWITCH_GRID_COST"])
+        sel = select_on_validation(val_results, grid_cost_per_record=_grid_cost)
         path = save_thresholds(out_dir, sel)
         print("\n" + "=" * 70 + "\nVALIDATION THRESHOLD SELECTION (paper 4-criteria)\n" + "=" * 70)
         print(f"grid-only val acc: {sel['grid_only_acc_pct']:.1f}%  "

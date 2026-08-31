@@ -19,8 +19,26 @@ THRESHOLDS_FILE = "thresholds.json"
 
 
 def select_on_validation(val_records: List[Dict[str, Any]],
-                         tau_grid: List[float] = TAU_GRID) -> Dict[str, Any]:
-    """Run the four-criteria selection and return the chosen point + trace."""
+                         tau_grid: List[float] = TAU_GRID,
+                         grid_cost_per_record: Optional[float] = None) -> Dict[str, Any]:
+    """Select (tau_t, tau_c) on validation using the paper's cascade:
+
+      1. Accuracy   : keep candidates whose adaptive accuracy >= grid-only
+                      accuracy; if none, keep the highest-accuracy candidates.
+      2. Cost       : among those, prefer total routing cost <= always-grid cost;
+                      if none, keep the lowest-cost candidates (do not sacrifice
+                      accuracy for cost).
+      3. Balance    : as a secondary constraint, exclude candidates where a switch
+                      source contributes 0% or a single source exceeds 95% of
+                      switches, *when balanced alternatives remain*.
+      4. Tie-break  : highest accuracy, then lower total cost, then lower switch.
+
+    Total routing cost = mean switching-signal tokens (paid on every instance) +
+    switch_rate * grid_cost_per_record (grid pipeline paid only on switches).
+    always-grid cost = grid_cost_per_record. If ``grid_cost_per_record`` is None
+    (no per-record grid cost available) the cost criterion is skipped and switch
+    rate is used as the efficiency proxy.
+    """
     if not val_records:
         raise ValueError("select_on_validation: no validation records")
 
@@ -29,52 +47,73 @@ def select_on_validation(val_records: List[Dict[str, Any]],
     grid_acc = (100.0 * sum(1 for r in known if r.get("grid_correct") is True) / len(known)
                 if known else 0.0)
 
+    # mean switching-signal cost per instance (paid on every instance)
+    sig = [(r.get("tokens") or {}).get("total_tokens", 0) for r in val_records]
+    mean_signal = (sum(sig) / len(sig)) if sig else 0.0
+    always_grid_cost = grid_cost_per_record  # grid on all, no signal
+
+    def total_cost(switch_rate: float) -> Optional[float]:
+        if grid_cost_per_record is None:
+            return None
+        return mean_signal + switch_rate * grid_cost_per_record
+
     cands: List[Dict[str, Any]] = []
     for tt in tau_grid:
         for tc in tau_grid:
             m = evaluate_policy(val_records, tt, tc)
             m["final_acc_pct"] = 100.0 * m["final_acc"]
             m["switch_rate_pct"] = 100.0 * m["switch_rate"]
+            m["total_cost"] = total_cost(m["switch_rate"])
             cands.append(m)
 
-    # ---- criterion 1: accuracy >= grid-only; else top-accuracy pool ----
+    def cost_key(c: Dict[str, Any]) -> float:
+        # lower is better; fall back to switch rate when no grid cost is known
+        return c["total_cost"] if c["total_cost"] is not None else c["switch_rate_pct"]
+
+    # ---- criterion 1: accuracy >= grid-only; else highest-accuracy candidates ----
     above = [c for c in cands if c["final_acc_pct"] >= grid_acc - 1e-9]
     if above:
         pool = above
     else:
-        pool = sorted(cands, key=lambda c: -c["final_acc_pct"])[:20]
+        max_acc = max(c["final_acc_pct"] for c in cands)
+        pool = [c for c in cands if c["final_acc_pct"] >= max_acc - 1e-9]
 
-    # ---- criterion 2: all three switch sources >= 10% ----
+    # ---- criterion 2: total cost <= always-grid; else lowest-cost among accurate ----
+    if grid_cost_per_record is not None:
+        cost_ok = [c for c in pool if c["total_cost"] <= always_grid_cost + 1e-9]
+        if cost_ok:
+            pool = cost_ok
+        else:
+            min_cost = min(c["total_cost"] for c in pool)
+            pool = [c for c in pool if c["total_cost"] <= min_cost + 1e-9]
+
+    # ---- criterion 3: balance (secondary) — no source at 0% or > 95%, if possible ----
     def balanced(c: Dict[str, Any]) -> bool:
-        return (c["pct_trust_only"] is not None
-                and c["pct_trust_only"] >= 10.0
-                and c["pct_complexity_only"] >= 10.0
-                and c["pct_both"] >= 10.0)
+        t, co, b = c.get("pct_trust_only"), c.get("pct_complexity_only"), c.get("pct_both")
+        if t is None:  # no switches at all -> degenerate
+            return False
+        vals = [t, co, b]
+        return min(vals) > 0.0 and max(vals) <= 95.0
 
     dist_ok = [c for c in pool if balanced(c)]
-    pool2 = dist_ok if dist_ok else pool
+    if dist_ok:  # only enforce when balanced alternatives are available
+        pool = dist_ok
 
-    # ---- criterion 3: prefer lower switch rate (keep lower half) ----
-    pool2 = sorted(pool2, key=lambda c: c["switch_rate_pct"])
-    if dist_ok:
-        nlow = max(1, len(pool2) // 2)
-        survivors = pool2[:nlow]
-    else:
-        survivors = pool2
-
-    # ---- criterion 4: tie-break ----
+    # ---- criterion 4: highest accuracy, then lower cost, then lower switch ----
     survivors = sorted(
-        survivors,
-        key=lambda c: (-c["final_acc_pct"], c["switch_rate_pct"], c["tau_t"] + c["tau_c"]),
+        pool,
+        key=lambda c: (-c["final_acc_pct"], cost_key(c), c["switch_rate_pct"], c["tau_t"] + c["tau_c"]),
     )
     best = survivors[0]
     return {
         "tau_t": best["tau_t"],
         "tau_c": best["tau_c"],
         "grid_only_acc_pct": grid_acc,
+        "grid_cost_per_record": grid_cost_per_record,
+        "always_grid_cost": always_grid_cost,
         "selection_balanced": bool(dist_ok),
         "best": best,
-        "all": sorted(cands, key=lambda c: (-c["final_acc_pct"], c["switch_rate_pct"])),
+        "all": sorted(cands, key=lambda c: (-c["final_acc_pct"], cost_key(c))),
     }
 
 
